@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5F4B8B">
+<title>Comics</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 36 36' fill='none' stroke='white' stroke-width='2'%3E%3Crect x='-6' y='-6' width='36' height='36' rx='9' fill='%235F4B8B' stroke='none'/%3E%3Crect x='4' y='3' width='16' height='18' rx='1.5'/%3E%3Cpath d='M4 11h16M14 3l-3 8M9.5 11v10'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Sora:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../web/publico/estilos.css">
+<link rel="stylesheet" href="../web/publico/comics.css">
+<link rel="stylesheet" href="navegador.css">
+<!-- La pantalla (comics.js) es la misma que en Windows, pero usando nuestro api.js, que no necesita servidor -->
+<script type="importmap">{ "imports": { "../web/publico/api.js": "./api.js" } }</script>
+<script type="module" src="inicio.js"></script>
+</head>
+<body>
+<main>
+<section class="tarjeta" id="empezar" hidden>
+  <h1>Tu web de comics</h1>
+  <p>Elige la carpeta <b>Marvel</b> ya descomprimida, la que tiene dentro <b>00_Guia</b>. Solo hay que hacerlo una vez.</p>
+  <button type="button" id="elegir">Elegir la carpeta Marvel</button>
+  <p class="error" id="empezar-error" role="alert"></p>
+  <p class="nota">Los comics no salen de tu dispositivo: no se suben a ningún sitio.</p>
+</section>
+<section class="tarjeta" id="preparar" hidden>
+  <h1>Sacando las portadas</h1>
+  <p>Solo pasa la primera vez y tarda unos minutos. No cierres esta página.</p>
+  <progress id="preparar-barra" max="1" value="0" aria-label="Portadas sacadas"></progress>
+  <p id="preparar-numero"></p>
+  <button type="button" id="entrar-ya">Entrar mientras tanto</button>
+</section>
+<!-- Esta sección se copia de la app: no se cambia aquí (herramientas/traer-de-la-app.js) -->
+<section class="vista" id="vista-comics" hidden>
+  <div class="head">
+    <span class="sec-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 11h16M14 3l-3 8M9.5 11v10"/></svg></span>
+    <div>
+      <small id="comics-subtitulo">Cargando…</small>
+      <h1>Comics</h1>
+    </div>
+    <div class="co-controles">
+      <input type="search" id="comics-buscar" placeholder="Buscar por título…" aria-label="Buscar comic por título" autocomplete="off">
+      <select id="comics-filtro" aria-label="Qué comics ver">
+        <option value="todos">Todos</option>
+        <option value="pendientes">Pendientes</option>
+        <option value="leidos">Leídos</option>
+        <option value="faltan">Me faltan</option>
+      </select>
+      <div class="co-rutas">
+        <button type="button" class="co-ruta" data-comics-ruta="completa">Ruta completa</button>
+        <button type="button" class="co-ruta" data-comics-ruta="esencial">Esencial</button>
+      </div>
+    </div>
+  </div>
+  <!-- La banda de arriba: lo que toca leer o, con un grupo abierto, el nombre y el progreso de ese grupo -->
+  <div class="co-banda" id="comics-banda"></div>
+  <!-- Una de las dos: las fichas de los grupos o los comics de uno, en tandas de 15 -->
+  <nav class="co-grupos" id="comics-grupos" aria-label="Grupos"></nav>
+  <div class="co-tandas" id="comics-lista" hidden></div>
+  <p class="co-aviso" id="comics-aviso" role="status"></p>
+  <div class="co-menu" id="comics-menu" popover>
+    <p id="comics-menu-datos"></p>
+    <button type="button" id="comics-menu-hasta">Marcar como leído hasta aquí</button>
+    <button type="button" id="comics-menu-copiar">Copiar ruta</button>
+    <button type="button" id="comics-menu-no-tengo">Aún no lo tengo</button>
+  </div>
+</section>
+</main>
+<dialog id="lector" aria-labelledby="lector-titulo">
+  <div id="lector-pagina"><img id="lector-imagen" alt="" draggable="false"></div>
+  <p id="lector-error" role="alert"></p>
+  <header class="lector-botones"><button type="button" id="lector-cerrar">‹ Volver</button><b id="lector-titulo"></b><span id="lector-numero"></span></header>
+  <footer class="lector-botones"><input type="range" id="lector-barra" min="1" value="1" aria-label="Página"></footer>
+  <div id="lector-final" hidden>
+    <h2>Has llegado al final</h2>
+    <button type="button" id="lector-leido">Marcar leído</button>
+    <button type="button" id="lector-volver">Volver a la última página</button>
+  </div>
+</dialog>
+</body>
+</html>
