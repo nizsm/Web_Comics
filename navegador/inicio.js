@@ -3,6 +3,7 @@ import { cargarComics } from '../web/publico/comics.js';
 import { elegirCarpeta, refrescarLista, sePuede } from './carpeta.js';
 import { leerGuardado } from './guardado.js';
 import { sacarPortadas } from './portadas.js';
+import './copias.js';
 
 const $ = id => document.getElementById(id);
 const verParte = cual => ['empezar', 'preparar', 'vista-comics'].forEach(id => { $(id).hidden = id !== cual; });

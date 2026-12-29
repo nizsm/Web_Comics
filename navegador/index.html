@@ -67,6 +67,13 @@
     <button type="button" id="comics-menu-no-tengo">Aún no lo tengo</button>
   </div>
 </section>
+<div id="copias">
+  <span>Lo que has leído se guarda en este navegador.</span>
+  <button type="button" id="copias-guardar">Guardar una copia</button>
+  <button type="button" id="copias-traer">Traer lo leído</button>
+  <input type="file" id="copias-archivo" accept=".json,application/json" hidden>
+  <p id="copias-aviso" role="status"></p>
+</div>
 </main>
 <dialog id="lector" aria-labelledby="lector-titulo">
   <div id="lector-pagina"></div>
