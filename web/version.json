@@ -1,10 +1,10 @@
 {
-  "version": "1.5",
+  "version": "1.5.1",
   "origen": "https://raw.githubusercontent.com/nizsm/Web_Comics",
   "novedades": [
-    "Diseño nuevo, con más color y las portadas mucho más grandes.",
-    "Cada grupo enseña tres portadas y, al abrirlo, los comics salen por portadas, en cajas de 15.",
-    "Pulsa una portada para leer el comic. Al pasar el ratón por encima salen «✓», para marcarlo como leído, y «⋯», con el resto de opciones.",
+    "La web se ajusta al tamaño de tu pantalla: en un portátil se ven más comics sin tener que bajar.",
+    "Al pasar el ratón por un grupo, sus portadas se abren en abanico; al pasarlo por un comic, su portada se levanta.",
+    "La portada grande del comic que te toca también lo abre al pulsarla.",
     "Lo que tenías marcado sigue igual."
   ],
   "archivos": {
@@ -13,10 +13,13 @@
     "instalar.ps1": "ca3462443a9b7af2e57008a57fc795bfdecb8af0b94187a049765b17f507f59c",
     "portadas.js": "6debb59eda9288b5d6290f9dc1558abb3b00affd6324239de5d79c0820941dc1",
     "reducir.ps1": "8a37f1965b4f8f2654cc46881794b801db02c9f921034b54c1aa69c43b2b0cfe",
-    "servidor.js": "dd60ae91b13e87eb65f7d76fe0979a0174ddb204e65388c68f913dbd36ee2f4c",
+    "servidor.js": "eb8caba9482da424b3881aa064ac5addb5e54b8d111d3b8fbe38e1940f5fd1eb",
     "publico/actualizar.js": "db0d6f7a2cf678b650998d92ff35fe80b2c5562b109f9f5df8ba5b5cf3351be3",
-    "publico/comics.js": "2cfbce8335ad90f4ae847dd993618f705a3b73589ffe66c19284287b6eaa98bf",
-    "publico/estilos.css": "0caaf1e6ad35d624ff82cd83162068fcb0517986e0e76ee2fad006f1281ef425",
-    "publico/index.html": "4d0a30e98e1b66db97a84daff6ef77dfe8099850e1661b57eb7dafeb3893d444"
+    "publico/api.js": "b8905aa0509e862eba76260055185c2aa3e63ff97e816209d0cd2c90983154b3",
+    "publico/comics.css": "d179a54f9bb93f192db7a7b6dbf85a8bfc0e7aa7897670d0eeb6c3d0dde3e7f3",
+    "publico/comics.js": "f724f5603b6d297d91062758a82c2e1d7c88b0d500a8f7e21a74f28459d41a23",
+    "publico/estilos.css": "1a11e269895c730a1c990fe5d95d1e7fb9a6efb5126715505f158e31d21abdca",
+    "publico/fechas.js": "1c0da196e90e29ba4fcaff58c262f81c301d0acc8394ad5d29a2944fc82e792a",
+    "publico/index.html": "6ab140d1659623128cb7eed7999bf6e9481d706a641ec03d5ad65b448bd2bca9"
   }
 }

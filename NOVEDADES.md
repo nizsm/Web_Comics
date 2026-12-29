@@ -2,6 +2,13 @@
 
 Cada versión lleva su apartado, con la más nueva arriba. Las líneas con «-» son las que se enseñan en la web al actualizar.
 
+## 1.5.1
+
+- La web se ajusta al tamaño de tu pantalla: en un portátil se ven más comics sin tener que bajar.
+- Al pasar el ratón por un grupo, sus portadas se abren en abanico; al pasarlo por un comic, su portada se levanta.
+- La portada grande del comic que te toca también lo abre al pulsarla.
+- Lo que tenías marcado sigue igual.
+
 ## 1.5
 
 - Diseño nuevo, con más color y las portadas mucho más grandes.
