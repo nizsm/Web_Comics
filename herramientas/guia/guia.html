@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- La guía en PDF para las amigas. Falta web.jpg, la captura de la portada (1920 de ancho), que no se sube a Git porque enseña comics.
+     Para sacar el PDF, desde esta carpeta y con rutas completas:
+     msedge --headless --no-pdf-header-footer --print-to-pdf=C:\...\Guia-rapida_Web-Comics.pdf file:///E:/.../guia.html -->
+<html lang="es"><head><meta charset="utf-8"><title>Tu web de comics: guía rápida</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Sora:wght@700&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 11.2pt/1.42 Outfit, sans-serif; color: #1A1A24; -webkit-print-color-adjust: exact; }
+.hoja { width: 210mm; height: 297mm; padding: 15mm 17mm 12mm; page-break-after: always; overflow: hidden; }
+.hoja:last-child { page-break-after: auto; }
+h1, h2 { font-family: Sora, sans-serif; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; } h2 { font-size: 14.5pt; margin: 6.5mm 0 2.5mm; color: #A21CAF; }
+.sub { margin: 1.5mm 0 5mm; font-size: 12pt; color: #55556A; }
+img { display: block; width: 100%; border-radius: 3mm; border: 1px solid #DDDAD6; }
+.pies { display: grid; grid-template-columns: 1fr 1fr; gap: 0 7mm; margin: 0; padding: 0; list-style: none; }
+.pies li { padding: 1.4mm 0 1.4mm 6mm; position: relative; } .pies li::before { content: '✓'; position: absolute; left: 0; color: #A21CAF; font-weight: 700; }
+.paso { display: flex; gap: 5mm; padding: 2.9mm 0; border-bottom: 1px solid #EBE8E5; break-inside: avoid; }
+.paso > b { flex: none; width: 9mm; height: 9mm; border-radius: 50%; background: #A21CAF; color: #fff; font: 700 12pt/9mm Sora; text-align: center; }
+.paso strong { font-size: 12.3pt; } .paso p { margin: .6mm 0 0; }
+.copia { margin: 2mm 0 0; padding: 3mm 4mm; border-radius: 2.5mm; background: #FAF0FB; border: 1px solid #E9C6EE; font-weight: 500; }
+.uso { margin: 0; padding: 0; list-style: none; } .uso li { padding: 1.1mm 0; }
+table { width: 100%; border-collapse: collapse; } td { padding: 1.8mm 0; border-bottom: 1px solid #EBE8E5; vertical-align: top; } td:first-child { width: 40%; padding-right: 5mm; font-weight: 700; }
+.nota { color: #55556A; font-size: 10.5pt; }
+code { font-family: Outfit; font-weight: 700; }
+</style></head><body>
+<section class="hoja">
+<h1>Tu web de comics</h1>
+<p class="sub">Para leer <em>Secret Wars</em> en orden: te dice qué toca, lo abre y marcas lo leído.</p>
+<img src="web.jpg" alt="La web de comics">
+<h2>Qué necesitas</h2>
+<ul class="pies">
+<li><b>Windows 10 u 11</b> (en Mac no funciona)</li><li><b>Unos 30 GB libres</b> para descomprimir los comics</li>
+<li>El archivo <b>Marvel.rar</b></li><li>El archivo <b>Web-Comics_Instrucciones-para-Claude.md</b></li>
+<li>Una cuenta de Claude: <b>vale la gratuita</b></li><li>Un rato con calma; casi todo es esperar</li>
+</ul>
+<h2>Primero, los comics</h2>
+<div class="paso"><b>1</b><div><strong>Descomprime Marvel.rar</strong><p>Clic derecho → «Extraer todo». Si no te sale, instala 7-Zip desde 7-zip.org. Ponla donde se vaya a quedar, por ejemplo en el disco C:. Evita Documentos y Escritorio si usas OneDrive, porque intentaría subirla entera.</p></div></div>
+<h2>Después, la web</h2>
+<div class="paso"><b>2</b><div><strong>Pídesela a Claude</strong><p>Entra en <code>claude.ai</code> desde el ordenador, abre un chat nuevo, adjunta el archivo <b>.md</b> y envía este mensaje:</p><p class="copia">Sigue las instrucciones de este archivo y dame el Web-Comics.zip para descargar.</p></div></div>
+</section>
+<section class="hoja">
+<h2 style="margin-top:0">Instalarla</h2>
+<div class="paso"><b>3</b><div><strong>Guarda el .zip dentro de la carpeta Marvel</strong><p>Tiene que quedar al lado de <code>00_Guia</code>. Clic derecho → «Extraer todo» → «Extraer».</p></div></div>
+<div class="paso"><b>4</b><div><strong>Doble clic en «Instalar»</strong><p>Está en la carpeta que acaba de salir. Si Windows dice que no lo reconoce, pulsa <b>Más información → Ejecutar de todas formas</b>.</p><p>Instala tres programas gratuitos si no los tienes (Node.js, SumatraPDF y 7-Zip): si Windows pide permiso, di que sí. Después saca las portadas, que tarda unos minutos.</p></div></div>
+<div class="paso"><b>5</b><div><strong>¡Lista!</strong><p>Se abre sola en tu navegador. Para otros días, usa el icono <b>Comics</b> del escritorio. Ya no necesitas Claude.</p></div></div>
+<h2>Cómo se usa</h2>
+<ul class="uso">
+<li><b>Leer</b> abre el comic que te toca. <b>Marcar leído</b> pasa al siguiente.</li>
+<li><b>Los grupos</b> (S.H.I.E.L.D., Fantastic Four…) abren su lista al pulsarlos.</li>
+<li><b>¿Ya habías empezado?</b> En la lista, busca el último que leíste y pulsa «⋯» → «Marcar como leído hasta aquí».</li>
+<li><b>Ruta completa</b> son los 601 comics; <b>Esencial</b>, los 93 imprescindibles.</li>
+<li><b>Rumbo a Secret Wars</b> te dice cuántos leer al día para llegar a la película con todo leído.</li>
+<li><b>¿Hay una versión nueva?</b> La web te avisa arriba: pulsa <b>Actualizar</b>. No pierdes lo que llevas leído.</li>
+<li><b>Para cerrarla</b>, cierra también la ventana negra minimizada «Comics». Lo leído queda guardado en tu ordenador.</li>
+</ul>
+<h2>Si algo falla</h2>
+<table>
+<tr><td>Claude no te da el .zip</td><td>En Claude, activa Configuración → Capacidades → «Ejecución de código y creación de archivos» y pídeselo otra vez.</td></tr>
+<tr><td>La web no carga</td><td>Abre otra vez «Comics» en el escritorio.</td></tr>
+<tr><td>«No encuentro el archivo»</td><td>Ese comic no se descomprimió: extráelo otra vez del .rar.</td></tr>
+<tr><td>Faltan portadas o has movido la carpeta</td><td>Abre «Instalar» otra vez. No borra lo que llevas leído.</td></tr>
+<tr><td>Cualquier otra cosa</td><td>Cuéntaselo a Claude en el mismo chat, con una captura.</td></tr>
+</table>
+<p class="nota">Hay 5 comics que faltan y salen marcados como «Falta»; la web se los salta. No borres la carpeta <code>00_Web</code>: ahí está la web y lo que llevas leído.</p>
+</section></body></html>
