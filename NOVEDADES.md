@@ -2,6 +2,10 @@
 
 Cada versión lleva su apartado, con la más nueva arriba. Las líneas con «-» son las que se enseñan en la web al actualizar.
 
+## 1.4.1
+
+- La carpeta para instalar la web se llama ahora «Web_Comics». Lo demás sigue igual.
+
 ## 1.4
 
 - Si marcas o desmarcas un comic sin querer, puedes pulsar «Deshacer» en el aviso de abajo.

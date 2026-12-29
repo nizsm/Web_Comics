@@ -1,9 +1,8 @@
 {
-  "version": "1.4",
+  "version": "1.4.1",
   "origen": "https://raw.githubusercontent.com/nizsm/Web_Comics",
   "novedades": [
-    "Si marcas o desmarcas un comic sin querer, puedes pulsar «Deshacer» en el aviso de abajo.",
-    "El objetivo del día de «Rumbo a Secret Wars» cambia solo a medianoche, aunque tengas la web abierta."
+    "La carpeta para instalar la web se llama ahora «Web_Comics». Lo demás sigue igual."
   ],
   "archivos": {
     "Abrir Comics.cmd": "1d555472fb6fa9395388e0fb7e8ba0c8da68ce0e395c2d83d7e6819c8815af58",
