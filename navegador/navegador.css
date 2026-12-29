@@ -14,7 +14,6 @@
 /* «Opciones»: arriba, junto al buscador, para no alargar la página. El menú usa el estilo del «⋯» de los comics (comics.css) */
 #opciones { min-height: 46px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--soft); font: 700 15px Outfit, sans-serif; color: var(--muted); cursor: pointer; }
 #opciones:hover, #opciones:has(+ :popover-open) { color: var(--ink); }
-main > #opciones { display: none; } /* aún no está en su sitio */
 #vista-comics #opciones-menu { position-area: bottom span-left; position-try-fallbacks: flip-inline; width: max-content; margin: 8px 0 0; }
 #opciones-menu button { min-height: 44px; font-size: 15px; }
 @media (max-width: 1100px) { /* sin sitio para la palabra: «⋯», y el buscador algo más corto para no gastar otra fila */

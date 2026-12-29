@@ -48,6 +48,7 @@ async function hacer(tarea) {
 }
 
 document.querySelector('.co-controles').append($('opciones'), $('opciones-menu'));
+$('opciones').hidden = false;
 $('opciones-menu').addEventListener('click', evento => { if (evento.target.tagName === 'BUTTON') $('opciones-menu').hidePopover(); });
 $('copias-guardar').addEventListener('click', () => hacer(guardarCopia));
 $('copias-traer').addEventListener('click', () => $('copias-archivo').click());

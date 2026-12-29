@@ -1,55 +1,37 @@
-// El arranque: la primera vez pide la carpeta y saca las portadas; las demás, abre la pantalla directamente.
-import { cargarComics } from '../web/publico/comics.js';
-import { elegirCarpeta, refrescarLista, sePuede } from './carpeta.js';
-import { leerGuardado } from './guardado.js';
-import { sacarPortadas } from './portadas.js';
-import './copias.js';
+// Lo primero que se carga. Espera a sw.js, que da todos los archivos de una misma versión, y entonces arranca la web.
+// No importa nada más que el botón de instalar: así funciona aunque la página haya llegado a medias.
 import './instalar.js';
 
+const sw = navigator.serviceWorker;
 const $ = id => document.getElementById(id);
-const verParte = cual => ['empezar', 'preparar', 'vista-comics'].forEach(id => { $(id).hidden = id !== cual; });
 
-async function entrar() {
-  verParte('vista-comics');
-  await cargarComics();
-}
-
-// Sin sw.js no se ven las portadas: hay que esperar a que esté en marcha
 async function prepararSw() {
-  await navigator.serviceWorker.register('sw.js');
-  if (!navigator.serviceWorker.controller) await new Promise(listo => navigator.serviceWorker.addEventListener('controllerchange', listo, { once: true }));
+  if (sw.controller) {
+    // Ha llegado una versión nueva: se vuelve a cargar, si no se está leyendo ni sacando las portadas por primera vez
+    sw.addEventListener('controllerchange', () => { if (!$('lector').open && $('preparar').hidden) location.reload(); });
+    sw.register('sw.js', { updateViaCache: 'none' }).catch(() => {}); // sin internet sigue la guardada
+    return;
+  }
+  const registro = await sw.register('sw.js', { updateViaCache: 'none' });
+  await new Promise((bien, mal) => {
+    sw.ready.then(bien);
+    const nuevo = registro.installing;
+    nuevo?.addEventListener('statechange', () => { if (nuevo.state === 'redundant' && !registro.active) mal(new Error('versión a medias')); });
+  });
+  // La primera vez, o al recargar con Ctrl+F5, la página ha venido suelta de GitHub: se carga otra vez, ya desde sw.js
+  if (sessionStorage.getItem('recargada')) return;
+  sessionStorage.setItem('recargada', 'si');
+  location.reload();
+  await new Promise(() => {}); // hasta que se recargue
 }
 
-$('elegir').addEventListener('click', async () => {
-  $('empezar-error').textContent = '';
-  try {
-    await elegirCarpeta();
-  } catch (error) {
-    if (error.name !== 'AbortError') $('empezar-error').textContent = error.message; // AbortError: ha cerrado la ventana sin elegir
-    return;
-  }
-  navigator.storage.persist(); // que el navegador no borre lo leído si falta sitio
-  verParte('preparar');
-  await sacarPortadas((hechas, total) => {
-    $('preparar-barra').max = total;
-    $('preparar-barra').value = hechas;
-    $('preparar-numero').textContent = `${hechas} de ${total}`;
-  });
-  if ($('vista-comics').hidden) await entrar(); else await cargarComics();
-});
-$('entrar-ya').addEventListener('click', entrar);
-document.addEventListener('progreso-cambiado', cargarComics);
-
-(async () => {
-  if (!sePuede || !navigator.serviceWorker) {
-    verParte('empezar');
-    $('elegir').hidden = true;
-    $('empezar-error').textContent = 'Este navegador no puede abrir la carpeta de los comics. Abre esta misma página en Google Chrome actualizado.';
-    return;
-  }
-  await prepararSw();
-  if (!await leerGuardado('lista')) return verParte('empezar');
-  await entrar();
-  // Si hay permiso, se ponen al día la lista y las portadas que falten
-  await refrescarLista().then(() => sacarPortadas(() => {})).catch(() => {});
-})();
+try {
+  if (sw) await prepararSw();
+  sessionStorage.removeItem('recargada');
+  await import('./principal.js');
+} catch (error) {
+  console.error(error);
+  $('empezar').hidden = false;
+  $('elegir').hidden = true;
+  $('empezar-error').textContent = 'La web no se ha podido cargar entera: puede que se esté actualizando o que no haya internet. Vuelve a abrirla dentro de unos minutos.';
+}
