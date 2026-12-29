@@ -18,6 +18,12 @@ try {
     }
     $mirar = Split-Path $mirar -Parent
   }
+  # Si ya estaba instalada, el icono «Comics» del escritorio dice dónde: así se actualiza desde cualquier carpeta
+  $icono = Join-Path $Escritorio 'Comics.lnk'
+  if (-not (Test-Marvel $Marvel) -and (Test-Path -LiteralPath $icono)) {
+    $destino = (New-Object -ComObject WScript.Shell).CreateShortcut($icono).TargetPath
+    if ($destino -like '*\00_Web\Abrir Comics.cmd') { $Marvel = Split-Path (Split-Path $destino -Parent) -Parent }
+  }
   while (-not (Test-Marvel $Marvel)) {
     Write-Host 'Elige en la ventana la carpeta Marvel (la que tiene dentro 00_Guia). Puede estar detrás de esta.'
     Add-Type -AssemblyName System.Windows.Forms

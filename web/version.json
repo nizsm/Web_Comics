@@ -1,13 +1,13 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "origen": "https://raw.githubusercontent.com/nizsm/Web_Comics",
   "novedades": [
-    "La web avisa cuando hay una versión nueva y se actualiza con un botón."
+    "Es más fácil instalar una versión nueva encima de la que ya tienes: encuentra sola tu carpeta de comics."
   ],
   "archivos": {
     "Abrir Comics.cmd": "1d555472fb6fa9395388e0fb7e8ba0c8da68ce0e395c2d83d7e6819c8815af58",
-    "Instalar.cmd": "d3d18865958d023a0800544a0594626c849ff188a647984eda267d66c920b7a1",
-    "instalar.ps1": "4709c28bfe4712c110f3002fa68d9f0fbd48b26c16fa2d64d60a91ed538b4400",
+    "Instalar.cmd": "6d4588c7073db991cf8c649ddb9d5973f431460c365c1d6a623c55e0c8a30d48",
+    "instalar.ps1": "ca3462443a9b7af2e57008a57fc795bfdecb8af0b94187a049765b17f507f59c",
     "portadas.js": "6debb59eda9288b5d6290f9dc1558abb3b00affd6324239de5d79c0820941dc1",
     "reducir.ps1": "8a37f1965b4f8f2654cc46881794b801db02c9f921034b54c1aa69c43b2b0cfe",
     "servidor.js": "fd1c30b07f39d41ea1cb1b755eaeeb2675121e43abbbfd324ad4d3c7dca01653",
