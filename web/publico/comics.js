@@ -11,6 +11,8 @@ async function peticion(ruta, cuerpo) {
 
 const CLAVE_ESENCIAL = 'comics-solo-esencial';
 const CUANTOS_DESPUES = 8;
+// Estreno de «Avengers: Secret Wars» en EE. UU. (el de España aún no está confirmado): si cambia, se cambia aquí
+const ESTRENO = '2027-12-17';
 // La portada de cada grupo. Si aquí no está, sale la de su primer comic
 const PORTADA_DE_GRUPO = {
   antecedentes: 'New-Avengers_v01_n038_2005',
@@ -49,6 +51,38 @@ const lista = () => ruta().comics.map(id => fichas.get(id)).filter(Boolean).map(
 const siguiente = comics => comics.find(c => !leido(c) && !falta(c));
 const sinTildes = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const rutaWindows = comic => `${datos.carpeta}\\${comic.archivo}`.replaceAll('/', '\\');
+
+// Fechas como «2026-12-29», igual que las guarda el servidor. A mediodía, para que el cambio de hora no mueva el día
+const comoTexto = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const comoFecha = texto => new Date(`${texto}T12:00`);
+const hoy = () => comoTexto(new Date());
+const diasEntre = (desde, hasta) => Math.round((comoFecha(hasta) - comoFecha(desde)) / 864e5);
+function sumarDias(texto, dias) {
+  const d = comoFecha(texto);
+  d.setDate(d.getDate() + dias);
+  return comoTexto(d);
+}
+const fechaCorta = texto => comoFecha(texto).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+
+// Cuántos leer al día para acabar antes del estreno (hoy cuenta; el día de la peli, no). Se reparte lo que quedaba al
+// empezar el día, para que el objetivo no cambie al ir marcando. Si sale menos de uno al día, se cuenta por semanas.
+function ritmo(comics) {
+  const quedan = comics.filter(c => !leido(c) && !falta(c)).length;
+  const dias = diasEntre(hoy(), ESTRENO);
+  const leidosDesde = dia => comics.filter(c => leido(c) && datos.leidos[c.id] >= dia).length;
+  const porDia = dia => (quedan + leidosDesde(dia)) / Math.max(1, diasEntre(dia, ESTRENO));
+  const lunes = sumarDias(hoy(), -((new Date().getDay() + 6) % 7));
+  const porSemana = porDia(hoy()) <= 6 / 7;
+  const desde = porSemana ? lunes : hoy();
+  const objetivo = Math.max(1, Math.ceil(porDia(desde) * (porSemana ? 7 : 1)));
+  const llevas = leidosDesde(desde);
+  // Cuándo acabas: lo que falte por leer hoy (o esta semana) y el resto a ese ritmo
+  const despues = Math.max(0, quedan - Math.max(0, objetivo - llevas));
+  const fin = porSemana
+    ? sumarDias(lunes, 6 + Math.ceil(despues * 7 / objetivo))
+    : sumarDias(hoy(), Math.ceil(despues / objetivo));
+  return { quedan, dias, porSemana, objetivo, llevas, fin };
+}
 
 function crear(etiqueta, clase, texto) {
   const nodo = document.createElement(etiqueta);
@@ -93,8 +127,6 @@ function pintar() {
   const toca = siguiente(comics);
   const leidos = comics.filter(leido).length;
   $('comics-subtitulo').textContent = `${datos.saga} · orden de lectura`;
-  $('comics-progreso').textContent = `${leidos} de ${comics.length} leídos`;
-  $('comics-barra').replaceChildren(barra(leidos, comics.length));
   document.querySelectorAll('[data-comics-ruta]').forEach(b => b.setAttribute('aria-pressed', b.dataset.comicsRuta === rutaId));
 
   const verLista = Boolean(grupoAbierto) || filtrando();
@@ -116,7 +148,7 @@ function pintarToca(comics, toca) {
     textos.append(
       crear('h2', '', pendientes.length ? 'Solo te quedan los que no tienes' : '¡Ruta terminada!'),
       crear('p', '', pendientes.length ? `Te faltan por conseguir ${pendientes.length}. Están en «Me faltan».` : `Has leído los ${comics.length} comics.`));
-    caja.replaceChildren(textos);
+    caja.replaceChildren(textos, tarjetaRitmo(comics));
     return;
   }
   caja.style.setProperty('--portada', conPortada.has(toca.id) ? urlPortada(toca.id) : 'none');
@@ -136,7 +168,8 @@ function pintarToca(comics, toca) {
   botones.appendChild(marcarEste);
   const cuerpo = crear('div', 'co-toca-cuerpo');
   cuerpo.append(textos, botones);
-  caja.replaceChildren(portada('co-toca-portada', toca), cuerpo);
+  const ritmoPeli = tarjetaRitmo(comics);
+  caja.replaceChildren(portada('co-toca-portada', toca), cuerpo, ritmoPeli);
 
   const despues = comics.filter(c => c.orden > toca.orden && !leido(c) && !falta(c)).slice(0, CUANTOS_DESPUES);
   if (!despues.length) return;
@@ -156,7 +189,43 @@ function pintarToca(comics, toca) {
     return li;
   }));
   siguientes.append(crear('h3', '', 'Después'), fichasDespues);
-  caja.appendChild(siguientes);
+  ritmoPeli.before(siguientes);
+}
+
+// La tarjeta «Rumbo a Secret Wars»: cuántos leer para llegar al estreno con la ruta hecha
+function tarjetaRitmo(comics) {
+  const caja = crear('div', 'co-ritmo');
+  const leidos = comics.filter(leido).length;
+  const r = ritmo(comics);
+  const linea = (...trozos) => { const p = crear('p'); p.append(...trozos); return p; };
+  const negrita = texto => crear('b', '', texto);
+  caja.appendChild(crear('h3', '', 'Rumbo a Secret Wars'));
+
+  if (!r.quedan) caja.appendChild(crear('strong', '', '¡Listo!'));
+  else if (r.dias > 0) {
+    caja.appendChild(crear('strong', '', `${r.objetivo} ${r.porSemana ? 'por semana' : 'al día'}`));
+    const hecho = linea(`${r.porSemana ? 'Esta semana' : 'Hoy'}: `);
+    // Un círculo por comic; si son muchos, solo los números
+    if (r.objetivo <= 7) {
+      for (let i = 0; i < r.objetivo; i++) hecho.appendChild(crear('i', i < r.llevas ? 'co-punto hecho' : 'co-punto', i < r.llevas ? '✓' : ''));
+    }
+    hecho.append(r.llevas >= r.objetivo ? '¡hecho!' : `${r.llevas} de ${r.objetivo}`);
+    caja.appendChild(hecho);
+  }
+
+  const progreso = crear('div', 'co-ritmo-progreso');
+  progreso.append(linea(negrita(leidos), ` de ${comics.length} leídos`), barra(leidos, comics.length));
+  caja.appendChild(progreso);
+
+  const datosPeli = crear('div');
+  datosPeli.appendChild(r.dias > 0
+    ? linea('Estreno: ', negrita(fechaCorta(ESTRENO)), ` · ${r.dias === 1 ? 'mañana' : `faltan ${r.dias} días`}`)
+    : linea('La peli ya se ha estrenado'));
+  if (r.quedan && r.dias > 0) datosPeli.appendChild(linea('A este ritmo acabas el ', negrita(fechaCorta(r.fin))));
+  const sinConseguir = comics.filter(c => !leido(c) && falta(c)).length;
+  if (sinConseguir) datosPeli.appendChild(linea(`Sin contar ${sinConseguir === 1 ? 'el que te falta' : `los ${sinConseguir} que te faltan`}`));
+  caja.appendChild(datosPeli);
+  return caja;
 }
 
 // Los grupos que tienen comics en la ruta, con los suyos
@@ -377,6 +446,14 @@ document.querySelectorAll('[data-comics-ruta]').forEach(b => b.addEventListener(
 $('comics-menu-hasta').addEventListener('click', delMenu(marcarHasta));
 $('comics-menu-copiar').addEventListener('click', delMenu(copiar));
 $('comics-menu-no-tengo').addEventListener('click', delMenu(comic => tengo(comic, false)));
+
+// Si la página se queda abierta de un día para otro, el objetivo se pone al día al volver a ella
+let diaPintado = hoy();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !datos || diaPintado === hoy()) return;
+  diaPintado = hoy();
+  pintar();
+});
 
 async function cargarComics() {
   try {
