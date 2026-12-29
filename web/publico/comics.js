@@ -6,7 +6,7 @@ import { obtenerComics, marcarComics, tengoComic, deshacerComics, leerComic } fr
 import { alCambiarDeDia } from './fechas.js';
 
 const CLAVE_ESENCIAL = 'comics-solo-esencial';
-const CUANTOS_DESPUES = 8;
+const CUANTOS_DESPUES = 14; // se ven los que quepan: 8 como mucho, y todos en pantallas muy anchas
 const POR_TANDA = 15; // los comics de un grupo se ven en cajas de 15
 // Estreno de «Avengers: Secret Wars» en EE. UU. (el de España aún no está confirmado): si cambia, se cambia aquí
 const ESTRENO = '2027-12-17';
