@@ -2,6 +2,11 @@
 
 Cada versión lleva su apartado, con la más nueva arriba. Las líneas con «-» son las que se enseñan en la web al actualizar.
 
+## 1.4
+
+- Si marcas o desmarcas un comic sin querer, puedes pulsar «Deshacer» en el aviso de abajo.
+- El objetivo del día de «Rumbo a Secret Wars» cambia solo a medianoche, aunque tengas la web abierta.
+
 ## 1.3
 
 - Tarjeta nueva, «Rumbo a Secret Wars»: cuántos comics leer al día para llegar a la película con todo leído. Se ajusta sola al ir marcando.

@@ -61,6 +61,20 @@ function marcar(cual, ids, valor) {
   return Object.fromEntries(ids.map(id => [id, progreso[cual][id] || null]));
 }
 
+// Deshacer: deja cada comic con la fecha que tenía antes (null = sin marcar). fechas: { id: 'AAAA-MM-DD' o null }
+function restaurar(cual, fechas) {
+  const cambios = Object.entries(fechas || {});
+  const conocidos = new Set(leerLista().comics.map(c => c.id));
+  if (!['leidos', 'tengo'].includes(cual) || !cambios.length
+    || cambios.some(([id, fecha]) => !conocidos.has(id) || (fecha !== null && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)))) {
+    throw new Aviso('No se puede deshacer eso');
+  }
+  const progreso = leerProgreso();
+  cambios.forEach(([id, fecha]) => { if (fecha) progreso[cual][id] = fecha; else delete progreso[cual][id]; });
+  fs.writeFileSync(PROGRESO, JSON.stringify(progreso, null, 2) + '\n');
+  return Object.fromEntries(cambios);
+}
+
 // ---------- Abrir en el lector ----------
 
 // Arranca un programa y no lo espera
@@ -164,9 +178,10 @@ async function api(req, ruta) {
   if (req.method === 'GET' && ruta === '/api/version') return verVersion();
   // Los cambios solo se aceptan en JSON: así otra página web no puede mandarlos a escondidas
   if (req.method !== 'PUT' || !String(req.headers['content-type']).startsWith('application/json')) throw new Aviso('Petición no válida');
-  const { ids, valor, id } = await leerCuerpo(req);
+  const { ids, valor, id, cual, fechas } = await leerCuerpo(req);
   if (ruta === '/api/leidos') return marcar('leidos', ids, Boolean(valor));
   if (ruta === '/api/tengo') return marcar('tengo', ids, Boolean(valor));
+  if (ruta === '/api/deshacer') return restaurar(cual, fechas);
   if (ruta === '/api/abrir') return abrir(id);
   if (ruta === '/api/actualizar') return actualizar();
   throw new Aviso('Petición no válida');

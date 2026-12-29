@@ -103,12 +103,13 @@ function barra(hechos, total) {
   caja.appendChild(relleno);
   return caja;
 }
-// El aviso de abajo se quita solo a los pocos segundos
+// El aviso de abajo se quita solo a los pocos segundos. Con alDeshacer lleva el botón «Deshacer» y dura algo más
 let quitarAviso;
-function avisar(texto) {
+function avisar(texto, alDeshacer) {
   $('comics-aviso').textContent = texto;
+  if (alDeshacer) $('comics-aviso').appendChild(boton('co-deshacer', 'Deshacer', alDeshacer));
   clearTimeout(quitarAviso);
-  quitarAviso = setTimeout(() => { $('comics-aviso').textContent = ''; }, 6000);
+  quitarAviso = setTimeout(() => { $('comics-aviso').textContent = ''; }, alDeshacer ? 10000 : 6000);
 }
 
 // La portada como fondo (así la imagen se recorta sola). Sin portada, una tarjeta con el título
@@ -359,7 +360,7 @@ function delMenu(accion) {
 
 // Hace un cambio en el servidor y vuelve a dibujar sin perder el sitio del teclado:
 // el foco vuelve al mismo comic o, si ya no está, al que ocupa su puesto en esa zona
-async function cambiar(accion, hecho) {
+async function cambiar(accion, hecho, alDeshacer) {
   const { zona, id } = document.activeElement?.dataset || {};
   const enZona = () => [...document.querySelectorAll(`#vista-comics [data-zona="${zona}"]`)];
   const puesto = zona ? enZona().indexOf(document.activeElement) : -1;
@@ -367,7 +368,7 @@ async function cambiar(accion, hecho) {
   const seguia = grupoAbierto && grupoAbierto === siguiente(comics)?.etapa;
   try {
     await accion();
-    avisar(hecho);
+    avisar(hecho, alDeshacer);
     if (seguia) grupoAbierto = siguiente(comics)?.etapa || grupoAbierto; // al acabar un grupo, pasa solo al siguiente
   } catch (error) {
     avisar(`No se pudo guardar: ${error.message}`);
@@ -383,10 +384,17 @@ function aplicar(guardados, cambios) {
   Object.entries(cambios).forEach(([id, fecha]) => { if (fecha) guardados[id] = fecha; else delete guardados[id]; });
 }
 
+// Prepara el «Deshacer» de un cambio: apunta cómo está ahora cada comic en 'leidos' o en 'tengo' y
+// devuelve la función que lo deja igual, también el día en que se leyó
+function prepararDeshacer(cual, comics) {
+  const fechas = Object.fromEntries(comics.map(c => [c.id, datos[cual][c.id] || null]));
+  return () => cambiar(async () => aplicar(datos[cual], await peticion('/api/deshacer', { cual, fechas })), 'Deshecho');
+}
+
 function marcar(comics, valor) {
   const que = comics.length === 1 ? comics[0].titulo : `${comics.length} comics`;
   return cambiar(async () => aplicar(datos.leidos, await peticion('/api/leidos', { ids: comics.map(c => c.id), valor })),
-    valor ? `Leído: ${que}` : `Sin leer: ${que}`);
+    valor ? `Leído: ${que}` : `Sin leer: ${que}`, prepararDeshacer('leidos', comics));
 }
 function marcarVarios(comics, que) {
   if (confirm(`¿Marcar como leído ${que}? ${comics.length === 1 ? 'Se marcará 1 comic' : `Se marcarán ${comics.length} comics`}. Los que te faltan por conseguir se quedan sin marcar.`)) marcar(comics, true);
@@ -398,7 +406,7 @@ function marcarHasta(comic) {
 }
 function tengo(comic, valor) {
   return cambiar(async () => aplicar(datos.tengo, await peticion('/api/tengo', { ids: [comic.id], valor })),
-    valor ? `Ya tienes ${comic.titulo}` : `${comic.titulo} vuelve a «Me faltan»`);
+    valor ? `Ya tienes ${comic.titulo}` : `${comic.titulo} vuelve a «Me faltan»`, prepararDeshacer('tengo', [comic]));
 }
 
 async function abrir(comic) {
@@ -447,13 +455,15 @@ $('comics-menu-hasta').addEventListener('click', delMenu(marcarHasta));
 $('comics-menu-copiar').addEventListener('click', delMenu(copiar));
 $('comics-menu-no-tengo').addEventListener('click', delMenu(comic => tengo(comic, false)));
 
-// Si la página se queda abierta de un día para otro, el objetivo se pone al día al volver a ella
+// Si la página se queda abierta de un día para otro, el objetivo se pone al día solo. Se mira cada 30 segundos y al volver a ella
 let diaPintado = hoy();
-document.addEventListener('visibilitychange', () => {
+function revisarDia() {
   if (document.hidden || !datos || diaPintado === hoy()) return;
   diaPintado = hoy();
   pintar();
-});
+}
+setInterval(revisarDia, 30000);
+document.addEventListener('visibilitychange', revisarDia);
 
 async function cargarComics() {
   try {

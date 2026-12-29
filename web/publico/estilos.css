@@ -126,6 +126,8 @@ footer { height: 18px; margin-top: 10px; font-size: 13px; line-height: 18px; tex
 /* El aviso («Ruta copiada», «Abierto en tu PC») flota abajo para verlo aunque hayas bajado por la lista */
 .co-aviso { position: sticky; bottom: 14px; align-self: center; max-width: 100%; margin: 0; padding: 10px 18px; border-radius: 99px; background: var(--ink); color: #FFFFFF; font-size: 14px; overflow-wrap: anywhere; }
 .co-aviso:empty { display: none; }
+.co-deshacer { min-height: 32px; margin: -6px -8px -6px 14px; padding: 0 14px; border: 0; border-radius: 99px; background: #FFFFFF; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
+.co-deshacer:hover { background: #F5E3F8; }
 .co-copia { position: fixed; top: 0; left: 0; opacity: 0; }
 #vista-comics :is(button, input, select):focus-visible { outline: 3px solid color-mix(in srgb, var(--acento) 55%, #FFFFFF); outline-offset: 2px; }
 /* Pantallas anchas: los grupos llenan el ancho y el alto que queda, sin hueco debajo */

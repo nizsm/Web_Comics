@@ -1,8 +1,9 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "origen": "https://raw.githubusercontent.com/nizsm/Web_Comics",
   "novedades": [
-    "Tarjeta nueva, «Rumbo a Secret Wars»: cuántos comics leer al día para llegar a la película con todo leído. Se ajusta sola al ir marcando."
+    "Si marcas o desmarcas un comic sin querer, puedes pulsar «Deshacer» en el aviso de abajo.",
+    "El objetivo del día de «Rumbo a Secret Wars» cambia solo a medianoche, aunque tengas la web abierta."
   ],
   "archivos": {
     "Abrir Comics.cmd": "1d555472fb6fa9395388e0fb7e8ba0c8da68ce0e395c2d83d7e6819c8815af58",
@@ -10,10 +11,10 @@
     "instalar.ps1": "ca3462443a9b7af2e57008a57fc795bfdecb8af0b94187a049765b17f507f59c",
     "portadas.js": "6debb59eda9288b5d6290f9dc1558abb3b00affd6324239de5d79c0820941dc1",
     "reducir.ps1": "8a37f1965b4f8f2654cc46881794b801db02c9f921034b54c1aa69c43b2b0cfe",
-    "servidor.js": "fd1c30b07f39d41ea1cb1b755eaeeb2675121e43abbbfd324ad4d3c7dca01653",
+    "servidor.js": "dd60ae91b13e87eb65f7d76fe0979a0174ddb204e65388c68f913dbd36ee2f4c",
     "publico/actualizar.js": "db0d6f7a2cf678b650998d92ff35fe80b2c5562b109f9f5df8ba5b5cf3351be3",
-    "publico/comics.js": "2b604760b41ecc07ef0f233a6262afeb44710aa847cf645b8444f39a0fd20f87",
-    "publico/estilos.css": "7d168516f7084a0ca548c02c8ccdb13eecf2410e4f7e7bc6e7c2ec7f06e675fd",
+    "publico/comics.js": "116cadaec62aa884644dfad006a38e084a0e26268496f846b91008422871cea5",
+    "publico/estilos.css": "e36e7dc41bb439948c870a508b7fc20cec84c24e2f897916896c82d06dd4ac83",
     "publico/index.html": "37f69fc2c5d1c905a915f623038d49f811bd29bb61c51abd722ad846009788b4"
   }
 }
