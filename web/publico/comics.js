@@ -1,4 +1,4 @@
-// La pantalla. Arriba, el comic que toca y los siguientes. Debajo, los grupos; al pulsar uno se abre su lista.
+// La pantalla. Arriba, el comic que toca y los siguientes. Debajo, los grupos; al pulsar uno salen sus comics.
 // El contenido y el progreso los da servidor.js; aquí solo se recuerda si ves solo la ruta esencial.
 
 async function peticion(ruta, cuerpo) {
@@ -11,6 +11,7 @@ async function peticion(ruta, cuerpo) {
 
 const CLAVE_ESENCIAL = 'comics-solo-esencial';
 const CUANTOS_DESPUES = 8;
+const POR_TANDA = 15; // los comics de un grupo se ven en cajas de 15
 // Estreno de «Avengers: Secret Wars» en EE. UU. (el de España aún no está confirmado): si cambia, se cambia aquí
 const ESTRENO = '2027-12-17';
 // La portada de cada grupo. Si aquí no está, sale la de su primer comic
@@ -38,7 +39,7 @@ let fichas = new Map();    // id → comic
 let conPortada = new Set();
 let rutaId = 'completa';
 try { if (localStorage.getItem(CLAVE_ESENCIAL)) rutaId = 'esencial'; } catch { /* sin memoria */ }
-let grupoAbierto = null;   // id del grupo cuya lista se ve; null = se ven las portadas de los grupos
+let grupoAbierto = null;   // id del grupo cuyos comics se ven; null = se ven las fichas de los grupos
 let comicDelMenu = null;   // el comic del que se ha abierto el menú «⋯»
 
 // ---------- Cálculos ----------
@@ -50,6 +51,7 @@ const ruta = () => datos.rutas.find(r => r.id === rutaId) || datos.rutas[0];
 const lista = () => ruta().comics.map(id => fichas.get(id)).filter(Boolean).map((comic, i) => ({ ...comic, orden: i + 1 }));
 const siguiente = comics => comics.find(c => !leido(c) && !falta(c));
 const sinTildes = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const sinAnio = comic => comic.titulo.replace(/ \(\d{4}\)$/, ''); // «New Avengers #4 (2005)» → «New Avengers #4»
 const rutaWindows = comic => `${datos.carpeta}\\${comic.archivo}`.replaceAll('/', '\\');
 
 // Fechas como «2026-12-29», igual que las guarda el servidor. A mediodía, para que el cambio de hora no mueva el día
@@ -103,6 +105,15 @@ function barra(hechos, total) {
   caja.appendChild(relleno);
   return caja;
 }
+// Solo dice 100 % cuando de verdad están todos
+const porcentaje = (hechos, total) => `${hechos === total ? 100 : Math.min(99, Math.round(hechos / total * 100))}%`;
+// Un círculo que se va llenando, con un texto dentro (lo dibuja estilos.css a partir de --lleno)
+function anillo(hechos, total, texto) {
+  const caja = crear('span', 'co-anillo');
+  caja.style.setProperty('--lleno', `${total ? Math.min(100, hechos / total * 100) : 0}%`);
+  if (texto !== undefined) caja.appendChild(crear('b', '', texto));
+  return caja;
+}
 // El aviso de abajo se quita solo a los pocos segundos. Con alDeshacer lleva el botón «Deshacer» y dura algo más
 let quitarAviso;
 function avisar(texto, alDeshacer) {
@@ -132,30 +143,28 @@ function pintar() {
 
   const verLista = Boolean(grupoAbierto) || filtrando();
   $('vista-comics').classList.toggle('co-con-lista', verLista);
-  pintarToca(comics, toca);
   $('comics-grupos').hidden = verLista;
   $('comics-lista').hidden = !verLista;
-  if (verLista) pintarLista(comics, toca);
-  else pintarGrupos(comics, toca);
+  if (verLista) return pintarLista(comics, toca);
+  pintarToca(comics, toca);
+  pintarGrupos(comics, toca);
 }
 
 function pintarToca(comics, toca) {
-  const caja = $('comics-toca');
+  const caja = $('comics-banda');
   const textos = crear('div', 'co-toca-textos');
-  textos.appendChild(crear('span', 'co-toca-etiqueta', 'Te toca leer'));
   const pendientes = comics.filter(c => !leido(c));
   if (!toca) {
-    caja.style.removeProperty('--portada');
     textos.append(
       crear('h2', '', pendientes.length ? 'Solo te quedan los que no tienes' : '¡Ruta terminada!'),
       crear('p', '', pendientes.length ? `Te faltan por conseguir ${pendientes.length}. Están en «Me faltan».` : `Has leído los ${comics.length} comics.`));
     caja.replaceChildren(textos, tarjetaRitmo(comics));
     return;
   }
-  caja.style.setProperty('--portada', conPortada.has(toca.id) ? urlPortada(toca.id) : 'none');
   const grupo = gruposDe(comics).find(g => g.id === toca.etapa);
   textos.append(
-    crear('h2', '', toca.titulo),
+    crear('span', 'co-toca-etiqueta', 'Te toca leer'),
+    crear('h2', '', sinAnio(toca)),
     crear('p', '', [`${grupo.nombre} · ${grupo.leidos} de ${grupo.comics.length}`, toca.pagina && `pág. ${toca.pagina}`].filter(Boolean).join(' · ')));
   if (toca.nota) textos.appendChild(crear('p', '', toca.nota));
   if (!toca.archivo) textos.appendChild(crear('p', '', 'Lo tienes, pero la lista aún no sabe en qué archivo está.'));
@@ -180,7 +189,7 @@ function pintarToca(comics, toca) {
     const li = crear('li');
     const leer = boton('co-despues-leer', undefined, () => abrir(comic));
     leer.setAttribute('aria-label', `Leer ${comic.titulo}`);
-    leer.append(portada('co-despues-portada', comic), crear('span', 'co-despues-titulo', comic.titulo));
+    leer.append(portada('co-despues-portada', comic), crear('span', 'co-despues-titulo', sinAnio(comic)));
     leer.disabled = !comic.archivo;
     const hecho = boton('co-circulo', '✓', () => marcar([comic], true));
     hecho.setAttribute('aria-label', `Marcar como leído ${comic.titulo}`);
@@ -202,27 +211,18 @@ function tarjetaRitmo(comics) {
   const negrita = texto => crear('b', '', texto);
   caja.appendChild(crear('h3', '', 'Rumbo a Secret Wars'));
 
-  if (!r.quedan) caja.appendChild(crear('strong', '', '¡Listo!'));
-  else if (r.dias > 0) {
-    caja.appendChild(crear('strong', '', `${r.objetivo} ${r.porSemana ? 'por semana' : 'al día'}`));
-    const hecho = linea(`${r.porSemana ? 'Esta semana' : 'Hoy'}: `);
-    // Un círculo por comic; si son muchos, solo los números
-    if (r.objetivo <= 7) {
-      for (let i = 0; i < r.objetivo; i++) hecho.appendChild(crear('i', i < r.llevas ? 'co-punto hecho' : 'co-punto', i < r.llevas ? '✓' : ''));
-    }
-    hecho.append(r.llevas >= r.objetivo ? '¡hecho!' : `${r.llevas} de ${r.objetivo}`);
-    caja.appendChild(hecho);
+  if (r.quedan && r.dias > 0) {
+    const cuando = r.porSemana ? 'por semana' : 'al día';
+    caja.append(anillo(r.llevas, r.objetivo, r.objetivo),
+      linea(negrita(r.llevas >= r.objetivo ? `${cuando}, ¡hecho!` : `${cuando} · llevas ${r.llevas}`)));
+  } else {
+    caja.appendChild(anillo(leidos, comics.length, r.quedan ? porcentaje(leidos, comics.length) : '✓'));
   }
-
-  const progreso = crear('div', 'co-ritmo-progreso');
-  progreso.append(linea(negrita(leidos), ` de ${comics.length} leídos`), barra(leidos, comics.length));
-  caja.appendChild(progreso);
-
   const datosPeli = crear('div');
-  datosPeli.appendChild(r.dias > 0
-    ? linea('Estreno: ', negrita(fechaCorta(ESTRENO)), ` · ${r.dias === 1 ? 'mañana' : `faltan ${r.dias} días`}`)
-    : linea('La peli ya se ha estrenado'));
-  if (r.quedan && r.dias > 0) datosPeli.appendChild(linea('A este ritmo acabas el ', negrita(fechaCorta(r.fin))));
+  datosPeli.append(linea(negrita(leidos), ` de ${comics.length} leídos`));
+  if (r.dias > 0) datosPeli.append(linea('Estreno: ', negrita(fechaCorta(ESTRENO))), linea(r.dias === 1 ? 'Es mañana' : `Faltan ${r.dias} días`));
+  else datosPeli.append(linea('La peli ya se ha estrenado'));
+  if (r.quedan && r.dias > 0) datosPeli.append(linea('Acabas el ', negrita(fechaCorta(r.fin))));
   const sinConseguir = comics.filter(c => !leido(c) && falta(c)).length;
   if (sinConseguir) datosPeli.appendChild(linea(`Sin contar ${sinConseguir === 1 ? 'el que te falta' : `los ${sinConseguir} que te faltan`}`));
   caja.appendChild(datosPeli);
@@ -235,114 +235,169 @@ const gruposDe = comics => datos.etapas.map(e => {
   return { ...e, comics: suyos, leidos: suyos.filter(leido).length };
 }).filter(g => g.comics.length);
 
+// Las tres portadas de la ficha de un grupo: la elegida delante y, asomando detrás, la de la mitad y la del final
+function portadasDe(grupo) {
+  const suyas = grupo.comics.filter(c => conPortada.has(c.id));
+  const delante = fichas.get(PORTADA_DE_GRUPO[grupo.id]) || suyas[0] || grupo.comics[0];
+  const detras = [suyas[Math.floor(suyas.length / 2)], suyas.at(-1)].filter(c => c && c.id !== delante.id);
+  return [delante, ...new Set(detras)];
+}
+
 function pintarGrupos(comics, toca) {
   const grupos = gruposDe(comics);
-  const actual = grupos.find(g => g.id === toca?.etapa) || grupos[0];
-  $('comics-titulo').textContent = 'Grupos';
-  $('comics-cuantos').textContent = '';
-  $('comics-abrir').textContent = `Ver los ${actual.comics.length} de ${actual.nombre}`;
-  $('comics-abrir').onclick = () => abrirGrupo(actual.id);
   // En pantallas anchas, dos filas iguales (o una, si son pocos)
   $('comics-grupos').style.setProperty('--columnas', grupos.length > 7 ? Math.ceil(grupos.length / 2) : grupos.length);
   $('comics-grupos').replaceChildren(...grupos.map(g => {
     const b = boton('co-grupo', undefined, () => abrirGrupo(g.id));
-    b.classList.toggle('actual', g === actual);
-    const imagen = fichas.get(PORTADA_DE_GRUPO[g.id]) || g.comics[0];
-    if (conPortada.has(imagen.id)) b.style.backgroundImage = urlPortada(imagen.id);
-    const textos = crear('span', 'co-grupo-textos');
-    textos.append(crear('b', '', g.nombre), crear('small', '', g.leidos === g.comics.length ? `✓ Los ${g.leidos} leídos` : `${g.leidos} de ${g.comics.length}`), barra(g.leidos, g.comics.length));
-    b.appendChild(textos);
+    b.dataset.grupo = g.id;
+    b.classList.toggle('actual', g.id === toca?.etapa);
+    const portadas = crear('span', 'co-grupo-portadas');
+    portadas.append(...portadasDe(g).map(c => portada('co-grupo-portada', c)));
+    const progreso = crear('span', 'co-grupo-progreso');
+    progreso.append(barra(g.leidos, g.comics.length), crear('small', '', g.leidos === g.comics.length ? `✓ ${g.leidos} leídos` : `${g.leidos} de ${g.comics.length}`));
+    b.append(crear('b', '', g.nombre.replace('Antecedentes: ', 'Antes: ')), portadas, progreso);
     return b;
   }));
 }
 function abrirGrupo(id) {
   grupoAbierto = id;
   pintar();
-  $('comics-abrir').focus({ preventScroll: true });
+  scrollTo(0, 0);
+  $('comics-volver').focus({ preventScroll: true });
 }
 function verGrupos() {
+  const estaba = grupoAbierto;
   grupoAbierto = null;
   $('comics-buscar').value = '';
   $('comics-filtro').value = 'todos';
   pintar();
+  document.querySelector(`[data-grupo="${estaba}"]`)?.focus();
 }
 const filtrando = () => $('comics-filtro').value !== 'todos' || Boolean($('comics-buscar').value.trim());
 
-// La lista de un grupo o, si se busca o se filtra, lo que salga en toda la ruta
+// Los comics de un grupo, en tandas de 15 o, si se busca o se filtra, lo que salga en toda la ruta, por grupos
 function pintarLista(comics, toca) {
   const filtro = $('comics-filtro').value;
   const busqueda = sinTildes($('comics-buscar').value.trim());
   const pasa = c => (!busqueda || sinTildes(c.titulo).includes(busqueda))
     && (filtro === 'todos' || (filtro === 'pendientes' && !leido(c)) || (filtro === 'leidos' && leido(c)) || (filtro === 'faltan' && falta(c)));
-  const bloques = gruposDe(comics)
-    .filter(g => filtrando() || g.id === grupoAbierto)
-    .map(g => ({ ...g, visibles: g.comics.filter(pasa) }))
-    .filter(g => g.visibles.length);
-  const cuantos = bloques.reduce((suma, g) => suma + g.visibles.length, 0);
-  $('comics-titulo').textContent = filtrando() ? 'En toda la ruta' : bloques[0]?.nombre || '';
-  $('comics-cuantos').textContent = filtrando() ? `${cuantos} ${cuantos === 1 ? 'comic' : 'comics'}` : `${bloques[0]?.leidos} de ${cuantos}`;
-  $('comics-abrir').textContent = '‹ Volver a los grupos';
-  $('comics-abrir').onclick = verGrupos;
-
-  $('comics-lista').replaceChildren(...bloques.map(g => {
-    const bloque = crear('section', 'co-bloque');
-    const cabecera = crear('div', 'co-bloque-cabecera');
-    if (filtrando()) cabecera.append(crear('h3', '', g.nombre), crear('span', '', `${g.leidos} de ${g.comics.length}`)); // si no, ya sale arriba
-    if (g.visibles.some(c => c.prioridad === 'imprescindible')) cabecera.append(crear('span', 'co-leyenda', '★ Imprescindible'));
-    const porMarcar = g.comics.filter(c => !leido(c) && !falta(c));
-    if (porMarcar.length) cabecera.appendChild(boton('co-mini', 'Marcar grupo como leído', () => marcarVarios(porMarcar, `todo el grupo «${g.nombre}»`)));
-    const ul = crear('ul');
-    ul.append(...g.visibles.map(c => fila(c, c.id === toca?.id)));
-    bloque.append(cabecera, ul);
-    return bloque;
-  }));
-  if (!bloques.length) $('comics-lista').appendChild(crear('p', 'co-vacio', filtro === 'faltan' && !busqueda ? 'No te falta ninguno.' : 'No hay ningún comic así.'));
+  const cajas = [];
+  const grupos = gruposDe(comics);
+  if (filtrando()) {
+    for (const g of grupos) {
+      const visibles = g.comics.filter(pasa);
+      if (visibles.length) cajas.push(tanda(g.nombre, visibles, toca, true));
+    }
+    pintarBandaBusqueda(comics.filter(pasa));
+  } else {
+    const grupo = grupos.find(g => g.id === grupoAbierto);
+    // Si casi todos son de la misma serie, basta con el número; si están mezcladas, se dice cuál es cada uno
+    const cuantosDe = serie => grupo.comics.filter(c => c.serie === serie).length;
+    const principal = grupo.comics.map(c => c.serie).find(serie => cuantosDe(serie) > grupo.comics.length * 0.6);
+    for (let i = 0; i < grupo.comics.length; i += POR_TANDA) {
+      const suyos = grupo.comics.slice(i, i + POR_TANDA);
+      cajas.push(tanda(suyos.length === 1 ? `${i + 1}` : `${i + 1}–${i + suyos.length}`, suyos, toca, false, principal));
+    }
+    pintarBandaGrupo(grupo, toca);
+  }
+  $('comics-lista').classList.toggle('co-busqueda', filtrando());
+  $('comics-lista').replaceChildren(...cajas);
+  if (!cajas.length) $('comics-lista').appendChild(crear('p', 'co-vacio', filtro === 'faltan' && !busqueda ? 'No te falta ninguno.' : 'No hay ningún comic así.'));
 }
 
-function fila(comic, esElQueToca) {
-  const li = crear('li', 'co-fila');
+function botonVolver() {
+  const volver = boton('btn co-marcar', '‹ Grupos', verGrupos);
+  volver.id = 'comics-volver';
+  return volver;
+}
+
+// La banda de arriba con un grupo abierto: cuánto llevas y el siguiente de ese grupo
+function pintarBandaGrupo(grupo, toca) {
+  const total = grupo.comics.length;
+  const sigue = siguiente(grupo.comics);
+  const textos = crear('div', 'co-toca-textos');
+  const que = !sigue ? '' : ` · ${sigue.id === toca?.id ? 'te toca' : 'el siguiente es'} ${sinAnio(sigue)}`;
+  textos.append(crear('h2', '', grupo.nombre), crear('p', '', `${grupo.leidos} de ${total} leídos${que}`));
+  if (grupo.comics.some(c => c.prioridad === 'imprescindible')) textos.lastChild.append(' · ', crear('span', 'co-estrella', '★ Imprescindible'));
+  const botones = crear('div', 'co-toca-botones');
+  if (sigue?.archivo) botones.appendChild(boton('btn co-leer', `Leer ${sinAnio(sigue)}`, () => abrir(sigue)));
+  if (sigue) {
+    const marcarEste = boton('btn co-marcar', 'Marcar leído', () => marcar([sigue], true));
+    marcarEste.dataset.zona = 'banda';
+    const porMarcar = grupo.comics.filter(c => !leido(c) && !falta(c));
+    botones.append(marcarEste, boton('btn co-marcar', 'Marcar todo el grupo', () => marcarVarios(porMarcar, `todo el grupo «${grupo.nombre}»`)));
+  }
+  botones.appendChild(botonVolver());
+  $('comics-banda').replaceChildren(anillo(grupo.leidos, total, porcentaje(grupo.leidos, total)), textos, botones);
+}
+function pintarBandaBusqueda(encontrados) {
+  const textos = crear('div', 'co-toca-textos');
+  textos.append(crear('h2', '', 'En toda la ruta'), crear('p', '', `${encontrados.length} ${encontrados.length === 1 ? 'comic' : 'comics'}`));
+  const botones = crear('div', 'co-toca-botones');
+  botones.appendChild(botonVolver());
+  $('comics-banda').replaceChildren(textos, botones);
+}
+
+// Una caja con comics: su círculo, su título y las portadas
+function tanda(titulo, comics, toca, sinAnillo, principal) {
+  const caja = crear('section', 'co-tanda');
+  caja.classList.toggle('actual', comics.some(c => c.id === toca?.id));
+  const leidos = comics.filter(leido).length;
+  const cabecera = crear('div', 'co-tanda-cabecera');
+  if (!sinAnillo) cabecera.appendChild(anillo(leidos, comics.length));
+  cabecera.append(crear('h3', '', titulo), crear('span', '', sinAnillo ? `${comics.length} ${comics.length === 1 ? 'comic' : 'comics'}` : `${leidos} de ${comics.length}`));
+  const ul = crear('ul');
+  ul.append(...comics.map(c => fichaComic(c, c.id === toca?.id, principal)));
+  caja.append(cabecera, ul);
+  return caja;
+}
+
+// Un comic: al pulsar la portada se abre; el círculo lo marca y «⋯» saca el resto de opciones
+function fichaComic(comic, esElQueToca, principal) {
+  const li = crear('li', 'co-comic');
   li.classList.toggle('leido', leido(comic));
   li.classList.toggle('toca', esElQueToca);
+  li.classList.toggle('falta', falta(comic));
 
-  // La casilla y el título van en un <label>: se marca pulsando en cualquiera de los dos (y con la barra espaciadora)
-  const etiqueta = crear('label');
-  const casilla = crear('input');
-  casilla.type = 'checkbox';
-  casilla.checked = leido(comic);
-  casilla.dataset.zona = 'lista';
-  casilla.dataset.id = comic.id;
-  casilla.addEventListener('change', () => marcar([comic], casilla.checked));
-  const textos = crear('span', 'co-fila-textos');
-  textos.appendChild(crear('b', '', comic.titulo));
-  if (comic.prioridad === 'imprescindible') {
-    const estrella = crear('span', 'co-estrella', ' ★');
-    estrella.title = 'Imprescindible';
-    textos.appendChild(estrella);
-  }
-  if (comic.nota) textos.appendChild(crear('small', '', comic.nota));
-  etiqueta.append(casilla, crear('span', 'co-fila-orden', comic.orden), textos);
-  if (leido(comic)) etiqueta.title = `Leído el ${datos.leidos[comic.id].split('-').reverse().join('/')}`;
-  li.appendChild(etiqueta);
+  const leer = boton('co-comic-leer', undefined, () => abrir(comic));
+  leer.setAttribute('aria-label', `Leer ${comic.titulo}`);
+  leer.disabled = !comic.archivo || falta(comic);
+  leer.appendChild(portada('co-comic-portada', comic));
 
-  if (falta(comic)) {
-    li.append(crear('span', 'co-falta', 'Falta'), boton('co-mini', 'Ya lo tengo', () => tengo(comic, true)));
-  } else if (comic.archivo) {
-    const leer = boton('co-mini', 'Leer', () => abrir(comic));
-    leer.setAttribute('aria-label', `Leer ${comic.titulo}`);
-    li.appendChild(leer);
-  }
+  const hecho = boton('co-circulo', '✓', () => marcar([comic], !leido(comic)));
+  hecho.setAttribute('aria-label', `Leído: ${comic.titulo}`);
+  hecho.setAttribute('aria-pressed', leido(comic));
+  hecho.title = leido(comic) ? 'Quitar de leídos' : 'Marcar como leído';
+  hecho.dataset.zona = 'lista';
+  hecho.dataset.id = comic.id;
+
   const mas = boton('co-mas', '⋯', () => abrirMenu(comic, mas));
   mas.setAttribute('aria-label', `Más opciones de ${comic.titulo}`);
-  li.appendChild(mas);
+
+  const imagen = crear('div', 'co-comic-imagen');
+  imagen.append(leer, hecho, mas);
+  const numero = sinAnio(comic).match(/#[^#]*$/)?.[0];
+  const pie = crear('p');
+  if (comic.prioridad === 'imprescindible') pie.appendChild(crear('span', 'co-estrella', '★ '));
+  if (numero) pie.appendChild(crear('b', '', numero));
+  // En un grupo de «New Avengers», «New Avengers Annual» se queda en «Annual»
+  const serie = (comic.serie || comic.titulo).replace(/ \(.*\)$/, '').replace(`${principal} `, '');
+  if (comic.serie !== principal || !numero) pie.appendChild(crear('small', '', serie));
+  li.title = [comic.titulo, comic.nota, leido(comic) && `Leído el ${datos.leidos[comic.id].split('-').reverse().join('/')}`].filter(Boolean).join('\n');
+  li.append(imagen, pie);
+  if (falta(comic)) {
+    imagen.appendChild(crear('span', 'co-falta', 'Falta'));
+    li.appendChild(boton('co-mini', 'Ya lo tengo', () => tengo(comic, true)));
+  }
   return li;
 }
 
-// ---------- Menú «⋯» de cada fila (uno para todas; al ser "popover", se cierra solo con Esc o pulsando fuera) ----------
+// ---------- Menú «⋯» de cada comic (uno para todas; al ser "popover", se cierra solo con Esc o pulsando fuera) ----------
 
 function abrirMenu(comic, origen) {
   comicDelMenu = comic;
   const menu = $('comics-menu');
-  $('comics-menu-datos').textContent = [PRIORIDADES[comic.prioridad], comic.pagina && `pág. ${comic.pagina} del tomo`].filter(Boolean).join(' · ');
+  $('comics-menu-datos').textContent = [comic.titulo, PRIORIDADES[comic.prioridad], comic.nota, comic.pagina && `pág. ${comic.pagina} del tomo`].filter(Boolean).join(' · ');
   $('comics-menu-copiar').hidden = !comic.archivo;
   $('comics-menu-no-tengo').hidden = !(comic.estado === 'falta' && datos.tengo[comic.id]);
   menu.showPopover();
