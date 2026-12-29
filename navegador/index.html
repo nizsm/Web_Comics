@@ -68,14 +68,16 @@
     <button type="button" id="comics-menu-no-tengo">Aún no lo tengo</button>
   </div>
 </section>
-<div id="copias">
-  <span>Lo que has leído se guarda en este navegador.</span>
+
+<!-- El botón «Opciones»: copias.js lo pone arriba, junto al buscador -->
+<button type="button" id="opciones" popovertarget="opciones-menu">Opciones</button>
+<div class="co-menu" id="opciones-menu" popover>
+  <p>Lo que has leído se guarda en este navegador</p>
   <button type="button" id="copias-guardar">Guardar una copia</button>
   <button type="button" id="copias-traer">Traer lo leído</button>
   <button type="button" class="instalar" hidden>Instalar con su icono</button>
-  <input type="file" id="copias-archivo" accept=".json,application/json" hidden>
-  <p id="copias-aviso" role="status"></p>
 </div>
+<input type="file" id="copias-archivo" accept=".json,application/json" hidden>
 </main>
 <dialog id="lector" aria-labelledby="lector-titulo">
   <div id="lector-pagina"></div>

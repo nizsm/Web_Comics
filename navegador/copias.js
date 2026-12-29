@@ -38,10 +38,17 @@ async function traer(archivo) {
   return nuevos ? `Listo: se han añadido ${cuantos(nuevos)}.` : 'Ya lo tenías todo: no había nada nuevo.';
 }
 
+// Lo que ha pasado se dice en el mismo aviso que usa la pantalla de comics
+let quitar;
 async function hacer(tarea) {
-  $('copias-aviso').textContent = '';
-  try { $('copias-aviso').textContent = await tarea(); } catch (error) { $('copias-aviso').textContent = error.message; }
+  const aviso = $('comics-aviso');
+  aviso.textContent = await tarea().catch(error => error.message);
+  clearTimeout(quitar);
+  quitar = setTimeout(() => { aviso.textContent = ''; }, 8000);
 }
+
+document.querySelector('.co-controles').append($('opciones'), $('opciones-menu'));
+$('opciones-menu').addEventListener('click', evento => { if (evento.target.tagName === 'BUTTON') $('opciones-menu').hidePopover(); });
 $('copias-guardar').addEventListener('click', () => hacer(guardarCopia));
 $('copias-traer').addEventListener('click', () => $('copias-archivo').click());
 $('copias-archivo').addEventListener('change', async () => {

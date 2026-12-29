@@ -11,11 +11,19 @@
 .tarjeta .nota { margin-top: 18px; font-size: 15px; color: var(--muted); }
 .tarjeta progress { width: 100%; height: 14px; accent-color: var(--acento); }
 
-/* Al pie: la copia de lo leído */
-#copias { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 40px; font-size: 15px; color: var(--muted); }
-#vista-comics[hidden] ~ #copias { display: none; }
-#copias button { min-height: 44px; padding: 0; border: 0; background: none; font: 700 15px Outfit, sans-serif; color: var(--acento); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-#copias p { flex-basis: 100%; margin: 0; color: var(--ink); }
+/* «Opciones»: arriba, junto al buscador, para no alargar la página. El menú usa el estilo del «⋯» de los comics (comics.css) */
+#opciones { min-height: 46px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--soft); font: 700 15px Outfit, sans-serif; color: var(--muted); cursor: pointer; }
+#opciones:hover, #opciones:has(+ :popover-open) { color: var(--ink); }
+main > #opciones { display: none; } /* aún no está en su sitio */
+#vista-comics #opciones-menu { position-area: bottom span-left; position-try-fallbacks: flip-inline; width: max-content; margin: 8px 0 0; }
+#opciones-menu button { min-height: 44px; font-size: 15px; }
+@media (max-width: 1100px) { /* sin sitio para la palabra: «⋯», y el buscador algo más corto para no gastar otra fila */
+  #opciones { width: 46px; padding: 0; font-size: 0; }
+  #opciones::before { content: '⋯'; font-size: 22px; }
+  #vista-comics .co-controles input { flex-basis: 130px; }
+}
+@media (min-width: 901px) and (max-width: 1100px) { #vista-comics .co-controles input { width: 200px; } }
+@media (min-height: 1500px) { #opciones { min-height: 56px; font-size: 19px; } #opciones-menu :is(p, button) { font-size: 18px; } }
 
 /* El lector: «Cine» */
 html:has(#lector[open]) { overflow: hidden; }
