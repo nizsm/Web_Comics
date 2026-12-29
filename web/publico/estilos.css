@@ -1,11 +1,12 @@
-/* Estilos de la web de Comics. Diseño «foil»: fondo blanco, azul cobalto y reflejos irisados, como las portadas metalizadas */
+/* Estilos de la web de Comics. Diseño «Aurora»: fondo blanco y una banda violeta con reflejos magenta y agua */
 :root {
-  --ink: #10142B; --muted: #555A72; --soft: #F2F4F8; --line: #DFE2EA; --acento: #1B3FD6;
+  --ink: #231A33; --muted: #625872; --soft: #F4F2F7; --line: #E2DEE9; --acento: #5F4B8B; --claro: #CDEFF0; /* --claro: el acento sobre la banda */
   --suave: color-mix(in srgb, var(--acento) 14%, #FFFFFF); /* el hueco de barras y círculos */
-  --letra: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --titulos: var(--letra);
-  --foil: linear-gradient(115deg, #DDE6F2, #F7F4F0 16%, #C8E6EE 32%, #F3E6F0 46%, #FFF3DA 58%, #CFEADF 72%, #D6DEF6 86%, #F4F4F6);
-  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .2 0 0 0 1.2 -.4'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E"); /* la textura de la banda */
+  --letra: 'Outfit', system-ui, sans-serif;
+  --titulos: 'Sora', var(--letra);
+  --aurora: radial-gradient(60% 120% at 100% 0%, #4F9DA6, transparent 62%), radial-gradient(52% 120% at 58% 115%, #A32B58, transparent 68%), radial-gradient(50% 120% at 0% 0%, #5F4B8B, transparent 75%), #2A1E48;
+  --borde: linear-gradient(125deg, #B9ACD6, #D9A3B8 50%, #A5CDD2); /* la aurora en suave, para las fichas de los grupos */
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.26 -.42'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E"); /* la textura de la banda */
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: #FFFFFF; color: var(--ink); font-family: var(--letra); }
@@ -18,10 +19,10 @@ h1 { font-size: 30px; line-height: 1.15; }
 .sec-icono { flex: none; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 16px; background: var(--acento); }
 .sec-icono svg { width: 26px; height: 26px; fill: none; stroke: #FFFFFF; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .btn { min-height: 46px; border: 0; border-radius: 14px; padding: 0 22px; font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; }
-.co-leer { background: var(--acento); color: #FFFFFF; }
-.co-leer:hover { background: color-mix(in srgb, var(--acento) 82%, #000000); }
-.co-marcar { background: rgba(255,255,255,0.7); color: var(--ink); }
-.co-marcar:hover { background: #FFFFFF; }
+.co-leer { background: #FFFFFF; color: var(--ink); }
+.co-leer:hover { background: var(--suave); }
+.co-marcar { background: rgba(255,255,255,0.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.44); color: #FFFFFF; }
+.co-marcar:hover { background: rgba(255,255,255,0.26); }
 
 .co-controles { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .co-controles :is(input, select) { min-height: 46px; border: 0; border-radius: 14px; padding: 0 14px; background: var(--soft); font: inherit; font-size: 15px; color: var(--ink); }
@@ -36,50 +37,51 @@ h1 { font-size: 30px; line-height: 1.15; }
 .co-barra i { display: block; height: 100%; border-radius: 99px; background: var(--acento); }
 .co-anillo { --grosor: 9px; position: relative; flex: none; display: grid; place-items: center; width: 76px; aspect-ratio: 1; }
 .co-anillo::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--acento) var(--lleno), color-mix(in srgb, var(--acento) 16%, transparent) 0); mask: radial-gradient(closest-side, transparent calc(100% - var(--grosor)), #000 calc(100% - var(--grosor) + 1px)); }
+.co-banda > .co-anillo::before { background: conic-gradient(var(--claro) var(--lleno), rgba(255,255,255,0.2) 0); }
 .co-anillo b { font-family: var(--titulos); font-size: 16px; font-weight: 800; }
 
 /* La banda de arriba */
-.co-banda { position: relative; isolation: isolate; display: flex; align-items: center; gap: 32px; padding: 26px 30px; border-radius: 28px; background: var(--foil); }
-.co-banda::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--grano); mix-blend-mode: multiply; opacity: 0.2; }
+.co-banda { position: relative; isolation: isolate; display: flex; align-items: center; gap: 32px; padding: 26px 30px; border-radius: 28px; background: var(--aurora); color: #FFFFFF; }
+.co-banda::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--grano); mix-blend-mode: soft-light; opacity: 0.85; }
 .co-banda p { margin: 6px 0 0; font-size: 16px; }
 .co-toca-textos { min-width: 0; }
 .co-toca-botones { display: flex; flex-wrap: wrap; gap: 10px; }
-.co-toca-portada { flex: none; width: 200px; aspect-ratio: 2 / 3; border-radius: 14px; background: #FFFFFF center / cover; box-shadow: 0 12px 28px rgba(16,20,43,0.25); overflow: hidden; }
+.co-toca-portada { flex: none; width: 200px; aspect-ratio: 2 / 3; border-radius: 14px; background: #FFFFFF center / cover; box-shadow: 0 12px 28px rgba(35,26,51,0.25); overflow: hidden; }
 .co-toca-cuerpo { flex: 0 1 330px; min-width: 240px; }
 .co-toca-cuerpo .co-toca-botones { margin-top: 20px; }
-.co-toca-etiqueta { font-size: 16px; font-weight: 600; color: var(--acento); }
+.co-toca-etiqueta { font-size: 16px; font-weight: 600; color: var(--claro); }
 .co-banda h2 { margin: 6px 0 8px; font-size: 42px; line-height: 1.08; overflow-wrap: break-word; }
-.co-banda .co-salto { font-weight: 600; color: #8A4B00; }
+.co-banda .co-salto { font-weight: 600; color: #FFE2A8; }
 .co-despues { flex: 1; min-width: 0; }
 .co-despues h3, .co-ritmo h3 { font-size: 16.5px; }
-.co-despues h3 { margin-bottom: 8px; color: var(--acento); }
+.co-despues h3 { margin-bottom: 8px; color: var(--claro); }
 /* Una sola fila: caben los que quepan; los que saltarían a otra fila quedan ocultos (grid-auto-rows: 0) */
 .co-despues ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); grid-template-rows: auto; grid-auto-rows: 0; column-gap: 15px; overflow: hidden; margin: 0 -4px; padding: 4px 4px 0; list-style: none; }
 .co-despues li { position: relative; min-width: 0; max-width: 200px; }
 .co-despues-leer, .co-comic-leer { display: block; width: 100%; padding: 0; border: 0; border-radius: 9px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 :is(.co-despues-leer, .co-comic-leer):disabled { cursor: default; }
-.co-despues-portada, .co-comic-portada { display: block; aspect-ratio: 2 / 3; border-radius: 9px; background: #EEF1F8 center / cover; overflow: hidden; transition: filter 0.15s; }
+.co-despues-portada, .co-comic-portada { display: block; aspect-ratio: 2 / 3; border-radius: 9px; background: #EEEBF3 center / cover; overflow: hidden; transition: filter 0.15s; }
 :is(.co-despues-leer, .co-comic-leer):hover:enabled > :first-child { filter: brightness(1.12); }
 .co-despues-titulo { display: block; height: 36px; margin-top: 7px; overflow: hidden; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
 .co-circulo { position: absolute; top: 7px; right: 7px; width: 30px; height: 30px; padding: 0; border: 2px solid var(--acento); border-radius: 50%; background: rgba(255,255,255,0.94); font: inherit; font-size: 14px; font-weight: 800; line-height: 1; color: var(--acento); cursor: pointer; }
 .co-circulo:hover, .co-circulo:focus-visible { background: var(--acento); color: #FFFFFF; }
 .co-sin-portada { display: flex; align-items: center; justify-content: center; height: 100%; padding: 6px; font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; color: var(--acento); overflow-wrap: anywhere; }
 /* «Rumbo a Secret Wars»: cuántos leer al día para llegar al estreno */
-.co-ritmo { flex: none; width: 250px; margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 14px; border-radius: 20px; background: rgba(255,255,255,0.94); text-align: center; }
+.co-ritmo { flex: none; width: 250px; margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 14px; border-radius: 20px; background: rgba(255,255,255,0.94); color: var(--ink); text-align: center; }
 .co-ritmo p { margin: 0; font-size: 15px; line-height: 1.5; }
 .co-ritmo .co-anillo { --grosor: 12px; width: 108px; }
 .co-ritmo .co-anillo b { font-size: 36px; }
 
-/* Los grupos: caja blanca con borde irisado (dos fondos: blanco por dentro y el foil hasta el borde) */
+/* Los grupos: caja blanca con borde irisado (dos fondos: blanco por dentro y el degradado hasta el borde) */
 .co-grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 16px; }
 .co-grupos[hidden], .co-tandas[hidden] { display: none; }
-.co-grupo { display: flex; flex-direction: column; gap: 11px; min-width: 0; padding: 14px 15px; border: 3px solid transparent; border-radius: 22px; background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, var(--foil) border-box; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: box-shadow 0.15s; }
-.co-grupo:hover { box-shadow: 0 10px 26px rgba(16,20,43,0.14); }
+.co-grupo { display: flex; flex-direction: column; gap: 11px; min-width: 0; padding: 14px 15px; border: 3px solid transparent; border-radius: 22px; background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, var(--borde) border-box; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: box-shadow 0.15s; }
+.co-grupo:hover { box-shadow: 0 10px 26px rgba(35,26,51,0.14); }
 .co-grupo.actual { border-color: var(--acento); }
 .co-grupo > b { overflow: hidden; font-family: var(--titulos); font-size: 17.5px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; text-overflow: ellipsis; }
 .co-grupo-portadas { position: relative; container-type: size; height: 218px; }
 /* Tan altas como quepan (100cqh), sin pasar de cuatro quintos del ancho; las de atrás asoman por la derecha */
-.co-grupo-portada { position: absolute; top: 0; bottom: 0; left: 0; z-index: 3; height: min(100cqh, 118cqw); margin: auto 0; aspect-ratio: 2 / 3; border-radius: 9px; background: #EEF1F8 center / cover; box-shadow: 0 0 0 2px #FFFFFF, 0 6px 14px rgba(16,20,43,0.22); overflow: hidden; }
+.co-grupo-portada { position: absolute; top: 0; bottom: 0; left: 0; z-index: 3; height: min(100cqh, 118cqw); margin: auto 0; aspect-ratio: 2 / 3; border-radius: 9px; background: #EEEBF3 center / cover; box-shadow: 0 0 0 2px #FFFFFF, 0 6px 14px rgba(35,26,51,0.22); overflow: hidden; }
 .co-grupo-portada:nth-child(2) { z-index: 2; left: 50%; transform: translateX(-50%) scale(0.94); }
 .co-grupo-portada:nth-child(3) { z-index: 1; left: auto; right: 0; transform: scale(0.88); transform-origin: right center; }
 .co-grupo-progreso { display: flex; align-items: center; gap: 12px; }
@@ -102,21 +104,22 @@ h1 { font-size: 30px; line-height: 1.15; }
 .co-comic p b { font-weight: 700; }
 .co-comic small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 12px; color: var(--muted); overflow-wrap: break-word; }
 .co-estrella { color: var(--acento); }
+.co-banda .co-estrella { color: var(--claro); }
 .co-comic :is(.co-circulo, .co-mas) { width: 28px; height: 28px; }
 .co-comic .co-circulo { top: 4px; right: 4px; }
-.co-mas { position: absolute; right: 4px; bottom: 4px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,0.94); box-shadow: 0 1px 4px rgba(16,20,43,0.3); font: inherit; font-size: 16px; line-height: 1; color: var(--ink); cursor: pointer; }
+.co-mas { position: absolute; right: 4px; bottom: 4px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,0.94); box-shadow: 0 1px 4px rgba(35,26,51,0.3); font: inherit; font-size: 16px; line-height: 1; color: var(--ink); cursor: pointer; }
 .co-mas:hover { background: var(--ink); color: #FFFFFF; }
 /* Con ratón, los botones salen al pasar por encima, para que se vea la portada; en pantallas táctiles están siempre */
 @media (hover: hover) {
   .co-comic:not(:hover) :is(.co-circulo, .co-mas):not(:focus-visible) { opacity: 0; }
 }
-/* Leído: la portada en azul y el ✓ en el centro */
+/* Leído: la portada en violeta y el ✓ en el centro */
 .leido .co-comic-portada { background-color: color-mix(in srgb, var(--acento) 38%, #FFFFFF); background-blend-mode: luminosity; }
 .co-comic.leido .co-circulo { top: 0; right: 0; bottom: 0; left: 0; width: 34px; height: 34px; margin: auto; background: var(--acento); color: #FFFFFF; }
 .co-comic.leido:not(:hover) .co-circulo { opacity: 1; }
 .toca .co-comic-leer { outline: 4px solid var(--acento); outline-offset: 2px; }
 .toca p b { color: var(--acento); }
-.falta .co-comic-portada { border: 1px dashed #A9B0C6; }
+.falta .co-comic-portada { border: 1px dashed #B5ABC6; }
 .co-falta { position: absolute; left: 4px; bottom: 4px; padding: 2px 8px; border-radius: 99px; background: #FEF3C7; color: #92400E; font-size: 12px; font-weight: 700; }
 .co-mini { min-height: 28px; margin-top: 6px; padding: 0 9px; border: 1px solid var(--line); border-radius: 99px; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .co-mini:hover { border-color: var(--acento); color: var(--acento); }
@@ -158,7 +161,7 @@ footer { height: 18px; margin-top: 10px; font-size: 13px; line-height: 18px; tex
   .co-ritmo .co-anillo b { font-size: 19px; }
   .co-ritmo div { display: flex; flex-wrap: wrap; gap: 0 22px; margin-left: auto; }
 }
-@media (max-width: 1850px) { .co-grupo > b { font-size: 16px; } }
+@media (max-width: 1850px) { .co-grupo > b { font-size: 14.5px; line-height: 20px; } }
 @media (max-width: 1350px) { .co-toca-portada { width: 180px; } .co-banda h2 { font-size: 32px; } .co-toca-cuerpo { flex-basis: 280px; min-width: 210px; } }
 .co-con-lista .co-banda { gap: 16px 26px; padding: 20px 28px; }
 .co-con-lista .co-banda h2 { margin: 0; font-size: 34px; line-height: 1.15; }
