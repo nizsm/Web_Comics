@@ -177,7 +177,14 @@ function pintarToca(comics, toca) {
   const cuerpo = crear('div', 'co-toca-cuerpo');
   cuerpo.append(textos, botones);
   const ritmoPeli = tarjetaRitmo(comics);
-  caja.replaceChildren(portada('co-toca-portada', toca), cuerpo, ritmoPeli);
+  let grande = portada('co-toca-portada', toca);
+  if (toca.archivo) { // al pulsar la portada también se abre
+    const leer = boton('co-toca-leer', undefined, () => abrir(toca));
+    leer.setAttribute('aria-label', `Leer ${toca.titulo}`);
+    leer.appendChild(grande);
+    grande = leer;
+  }
+  caja.replaceChildren(grande, cuerpo, ritmoPeli);
 
   const despues = comics.filter(c => c.orden > toca.orden && !leido(c) && !falta(c)).slice(0, CUANTOS_DESPUES);
   if (!despues.length) return;

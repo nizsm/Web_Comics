@@ -49,7 +49,8 @@
   .co-banda p { margin: 6px 0 0; font-size: 16px; }
   .co-toca-textos { min-width: 0; }
   .co-toca-botones { display: flex; flex-wrap: wrap; gap: 10px; }
-  .co-toca-portada { flex: none; width: 146px; aspect-ratio: 2 / 3; border-radius: 14px; background: #FFFFFF center / cover; box-shadow: 0 12px 28px rgba(35,26,51,0.25); overflow: hidden; }
+  .co-toca-portada { display: block; flex: none; width: 146px; aspect-ratio: 2 / 3; border-radius: 14px; background: #FFFFFF center / cover; box-shadow: 0 12px 28px rgba(35,26,51,0.25); overflow: hidden; }
+  .co-toca-leer { flex: none; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; }
   .co-toca-cuerpo { flex: 0 1 290px; min-width: 210px; }
   .co-toca-cuerpo .co-toca-botones { margin-top: 14px; }
   .co-toca-etiqueta { font-size: 16px; font-weight: 700; color: var(--claro); }
@@ -59,13 +60,12 @@
   .co-despues h3, .co-ritmo h3 { font-size: 16.5px; }
   .co-despues h3 { margin-bottom: 8px; color: var(--claro); }
   /* Una sola fila: caben los que quepan; los que saltarían a otra fila quedan ocultos (grid-auto-rows: 0) */
-  .co-despues ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); grid-template-rows: auto; grid-auto-rows: 0; column-gap: 15px; overflow: hidden; margin: 0 -4px; padding: 4px 4px 0; list-style: none; }
+  .co-despues ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); grid-template-rows: auto; grid-auto-rows: 0; column-gap: 15px; overflow: hidden; margin: -14px -16px 0; padding: 18px 16px 0; list-style: none; }
   .co-despues li { position: relative; min-width: 0; max-width: 138px; }
   .co-despues li:nth-child(n+9) { display: none; } /* en pantallas muy anchas salen más */
   .co-despues-leer, .co-comic-leer { display: block; width: 100%; padding: 0; border: 0; border-radius: 9px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   :is(.co-despues-leer, .co-comic-leer):disabled { cursor: default; }
-  .co-despues-portada, .co-comic-portada { display: block; aspect-ratio: 2 / 3; border-radius: 9px; background: #EEEBF3 center / cover; overflow: hidden; transition: filter 0.15s; }
-  :is(.co-despues-leer, .co-comic-leer):hover:enabled > :first-child { filter: brightness(1.12); }
+  .co-despues-portada, .co-comic-portada { display: block; aspect-ratio: 2 / 3; border-radius: 9px; background: #EEEBF3 center / cover; overflow: hidden; }
   .co-despues-titulo { display: block; height: 36px; margin-top: 7px; overflow: hidden; font-size: 13.5px; font-weight: 700; line-height: 1.3; }
   .co-circulo { position: absolute; top: 7px; right: 7px; width: 30px; height: 30px; padding: 0; border: 2px solid var(--acento); border-radius: 50%; background: rgba(255,255,255,0.94); font: inherit; font-size: 14px; font-weight: 700; line-height: 1; color: var(--acento); cursor: pointer; }
   .co-circulo:hover, .co-circulo:focus-visible { background: var(--acento); color: #FFFFFF; }
@@ -80,8 +80,7 @@
   /* Los grupos: caja blanca con borde irisado (dos fondos: blanco por dentro y el degradado hasta el borde) */
   .co-grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 16px; }
   .co-grupos[hidden], .co-tandas[hidden] { display: none; }
-  .co-grupo { display: flex; flex-direction: column; gap: 11px; min-width: 0; padding: 14px 15px; border: 3px solid transparent; border-radius: 22px; background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, var(--borde) border-box; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: box-shadow 0.15s; }
-  .co-grupo:hover { box-shadow: 0 10px 26px rgba(35,26,51,0.14); }
+  .co-grupo { display: flex; flex-direction: column; gap: 11px; min-width: 0; padding: 14px 15px; border: 3px solid transparent; border-radius: 22px; background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, var(--borde) border-box; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   .co-grupo.actual { border-color: var(--acento); }
   .co-grupo > b { overflow: hidden; font-family: var(--titulos); font-size: 17.5px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; text-overflow: ellipsis; }
   .co-grupo-portadas { position: relative; container-type: size; height: 218px; }
@@ -122,7 +121,7 @@
   .leido .co-comic-portada { background-color: color-mix(in srgb, var(--acento) 38%, #FFFFFF); background-blend-mode: luminosity; }
   .co-comic.leido .co-circulo { top: 0; right: 0; bottom: 0; left: 0; width: 34px; height: 34px; margin: auto; background: var(--acento); color: #FFFFFF; }
   .co-comic.leido:not(:hover) .co-circulo { opacity: 1; }
-  .toca .co-comic-leer { outline: 4px solid var(--acento); outline-offset: 2px; }
+  .toca .co-comic-portada { outline: 4px solid var(--acento); outline-offset: 2px; }
   .toca p b { color: var(--acento); }
   .falta .co-comic-portada { border: 1px dashed #B5ABC6; }
   .co-falta { position: absolute; left: 4px; bottom: 4px; padding: 2px 8px; border-radius: 99px; background: #FEF3C7; color: #92400E; font-size: 12px; font-weight: 700; }
@@ -145,6 +144,25 @@
   &.co-con-lista .co-banda { gap: 14px 24px; }
   &.co-con-lista .co-banda h2 { margin: 0; font-size: 26px; line-height: 1.15; }
   &.co-con-lista .co-toca-botones { margin-left: auto; }
+
+  /* ---------- «Abanico»: lo que señalas se realza ----------
+     En un grupo se abren sus tres portadas; un comic se levanta algo inclinado. También al llegar con el teclado. */
+  .co-grupo, .co-grupo-portada, .co-toca-portada, .co-despues-portada, .co-comic-portada { transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1.2), box-shadow 0.28s; }
+  .co-despues-titulo, .co-comic p { position: relative; z-index: 1; } /* por encima de la sombra */
+  :is(.co-despues li, .co-comic):is(:hover, :focus-within) { z-index: 2; }
+  .co-comic { position: relative; }
+  .co-grupo:is(:hover, :focus-visible) {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 34px rgba(35,26,51,0.22);
+    .co-grupo-portada:nth-child(1) { transform: rotate(-5deg) translate(-1%, -1%) scale(0.97); }
+    .co-grupo-portada:nth-child(2) { transform: translate(-46%, -3%) scale(0.97); }
+    .co-grupo-portada:nth-child(3) { transform: rotate(6deg) translateX(3%) scale(0.9); }
+  }
+  :is(.co-toca-leer, .co-despues-leer, .co-comic-leer):is(:hover:enabled, :focus-visible) > :first-child {
+    transform: translateY(-7px) rotate(-2.5deg) scale(1.05);
+    box-shadow: 0 16px 26px rgba(20,12,36,0.45);
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } } /* quien pide menos movimiento en Windows */
 
   /* ---------- Según la pantalla ----------
      Lo de arriba es la versión compacta, para portátiles. Desde aquí se agranda si hay sitio o se recoloca si falta. */
@@ -216,7 +234,8 @@
   /* Si no cabe al lado, lo que viene después pasa debajo */
   @container comics (max-width: 1036px) {
     .co-banda { flex-wrap: wrap; gap: 20px; padding: 20px; border-radius: 22px; }
-    .co-toca-portada { width: 120px; align-self: flex-start; }
+    .co-toca-portada { width: 120px; }
+    .co-toca-leer, .co-banda > .co-toca-portada { align-self: flex-start; }
     .co-toca-cuerpo { flex: 1 1 0; min-width: 0; }
     .co-despues { order: 1; flex: 1 1 100%; }
     .co-despues ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
