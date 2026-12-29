@@ -30,6 +30,9 @@ if (opcion === '--publicar') {
 }
 
 function preparar() {
+  // La pantalla sale de la app: si allí ha cambiado algo que aquí no está, se para
+  try { execFileSync(process.execPath, [path.join(__dirname, 'traer-de-la-app.js'), '--comprobar'], { stdio: ['ignore', 'ignore', 'inherit'] }); } catch { process.exit(1); }
+
   const novedades = (fs.readFileSync(path.join(RAIZ, 'NOVEDADES.md'), 'utf8').split(/^## /m).find(t => t.split('\n')[0].trim() === version) || '')
     .split('\n').filter(linea => linea.startsWith('- ')).map(linea => linea.slice(2).trim());
   if (!novedades.length) parar(`Escribe antes las novedades de la ${version} en NOVEDADES.md`);

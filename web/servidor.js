@@ -190,7 +190,7 @@ async function api(req, ruta) {
 // Los archivos de la web y las portadas. path.basename impide salirse de esas dos carpetas
 function archivo(ruta, res) {
   const nombre = path.basename(ruta) || 'index.html';
-  const esPortada = ruta.startsWith('/portadas/');
+  const esPortada = ruta.startsWith('/comics-portadas/');
   fs.readFile(path.join(esPortada ? PORTADAS : PUBLICO, nombre), (error, contenido) => {
     if (error) { res.writeHead(404); return res.end('No encontrado'); }
     res.writeHead(200, {

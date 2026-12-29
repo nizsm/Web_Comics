@@ -1,13 +1,9 @@
-// La pantalla. Arriba, el comic que toca y los siguientes. Debajo, los grupos; al pulsar uno salen sus comics.
-// El contenido y el progreso los da servidor.js; aquí solo se recuerda si ves solo la ruta esencial.
+// Comics (diseño «Aurora», 29/12). Arriba, el comic que toca y los siguientes. Debajo, los grupos; al pulsar uno salen sus comics.
+// El contenido y el progreso los da el servidor; aquí solo se recuerda si ves solo la ruta esencial.
+// Este archivo es el original: la web de comics independiente usa una copia idéntica, con su propio api.js y su fechas.js.
 
-async function peticion(ruta, cuerpo) {
-  const respuesta = await fetch(ruta, cuerpo && { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
-    .catch(() => { throw new Error('la web está cerrada. Ábrela otra vez con el icono «Comics»'); });
-  const datos = await respuesta.json();
-  if (!respuesta.ok) throw new Error(datos.error);
-  return datos;
-}
+import { obtenerComics, marcarComics, tengoComic, deshacerComics, leerComic } from './api.js';
+import { alCambiarDeDia } from './fechas.js';
 
 const CLAVE_ESENCIAL = 'comics-solo-esencial';
 const CUANTOS_DESPUES = 8;
@@ -107,7 +103,7 @@ function barra(hechos, total) {
 }
 // Solo dice 100 % cuando de verdad están todos
 const porcentaje = (hechos, total) => `${hechos === total ? 100 : Math.min(99, Math.round(hechos / total * 100))}%`;
-// Un círculo que se va llenando, con un texto dentro (lo dibuja estilos.css a partir de --lleno)
+// Un círculo que se va llenando, con un texto dentro (lo dibuja comics.css a partir de --lleno)
 function anillo(hechos, total, texto) {
   const caja = crear('span', 'co-anillo');
   caja.style.setProperty('--lleno', `${total ? Math.min(100, hechos / total * 100) : 0}%`);
@@ -130,7 +126,7 @@ function portada(clase, comic) {
   else caja.append(crear('span', 'co-sin-portada', comic.titulo));
   return caja;
 }
-const urlPortada = id => `url("/portadas/${encodeURIComponent(id)}.jpg")`;
+const urlPortada = id => `url("/comics-portadas/${encodeURIComponent(id)}.jpg")`;
 
 // ---------- Dibujo ----------
 
@@ -138,6 +134,8 @@ function pintar() {
   const comics = lista();
   const toca = siguiente(comics);
   const leidos = comics.filter(leido).length;
+  const resumen = $('comics-resumen'); // el del menú de la app; la web independiente no tiene menú
+  if (resumen) resumen.textContent = `${leidos} de ${comics.length}`;
   $('comics-subtitulo').textContent = `${datos.saga} · orden de lectura`;
   document.querySelectorAll('[data-comics-ruta]').forEach(b => b.setAttribute('aria-pressed', b.dataset.comicsRuta === rutaId));
 
@@ -443,12 +441,12 @@ function aplicar(guardados, cambios) {
 // devuelve la función que lo deja igual, también el día en que se leyó
 function prepararDeshacer(cual, comics) {
   const fechas = Object.fromEntries(comics.map(c => [c.id, datos[cual][c.id] || null]));
-  return () => cambiar(async () => aplicar(datos[cual], await peticion('/api/deshacer', { cual, fechas })), 'Deshecho');
+  return () => cambiar(async () => aplicar(datos[cual], await deshacerComics(cual, fechas)), 'Deshecho');
 }
 
 function marcar(comics, valor) {
   const que = comics.length === 1 ? comics[0].titulo : `${comics.length} comics`;
-  return cambiar(async () => aplicar(datos.leidos, await peticion('/api/leidos', { ids: comics.map(c => c.id), valor })),
+  return cambiar(async () => aplicar(datos.leidos, await marcarComics(comics.map(c => c.id), valor)),
     valor ? `Leído: ${que}` : `Sin leer: ${que}`, prepararDeshacer('leidos', comics));
 }
 function marcarVarios(comics, que) {
@@ -460,14 +458,14 @@ function marcarHasta(comic) {
   marcarVarios(porMarcar, `todo hasta «${comic.titulo}»`);
 }
 function tengo(comic, valor) {
-  return cambiar(async () => aplicar(datos.tengo, await peticion('/api/tengo', { ids: [comic.id], valor })),
+  return cambiar(async () => aplicar(datos.tengo, await tengoComic(comic.id, valor)),
     valor ? `Ya tienes ${comic.titulo}` : `${comic.titulo} vuelve a «Me faltan»`, prepararDeshacer('tengo', [comic]));
 }
 
 async function abrir(comic) {
   avisar(`Abriendo ${comic.titulo}…`);
   try {
-    const { enSuPagina } = await peticion('/api/abrir', { id: comic.id });
+    const { enSuPagina } = await leerComic(comic.id);
     avisar(`Abierto en tu PC: ${comic.titulo}${comic.pagina && !enSuPagina ? ` (ve a la pág. ${comic.pagina})` : ''}`);
   } catch (error) {
     avisar(`No se pudo abrir: ${error.message}`);
@@ -479,10 +477,10 @@ async function copiar(comic) {
   try {
     await navigator.clipboard.writeText(texto);
   } catch {
-    // Si el navegador no lo permite, se copia a la antigua, desde un cuadro de texto
+    // Por http desde otro aparato no hay "clipboard": se copia a la antigua, desde un cuadro de texto
     const cuadro = crear('textarea', 'co-copia');
     cuadro.value = texto;
-    document.body.appendChild(cuadro);
+    $('vista-comics').appendChild(cuadro);
     cuadro.select();
     const copiado = document.execCommand('copy');
     cuadro.remove();
@@ -510,19 +508,17 @@ $('comics-menu-hasta').addEventListener('click', delMenu(marcarHasta));
 $('comics-menu-copiar').addEventListener('click', delMenu(copiar));
 $('comics-menu-no-tengo').addEventListener('click', delMenu(comic => tengo(comic, false)));
 
-// Si la página se queda abierta de un día para otro, el objetivo se pone al día solo. Se mira cada 30 segundos y al volver a ella
-let diaPintado = hoy();
-function revisarDia() {
-  if (document.hidden || !datos || diaPintado === hoy()) return;
-  diaPintado = hoy();
-  pintar();
-}
-setInterval(revisarDia, 30000);
-document.addEventListener('visibilitychange', revisarDia);
+// Si la página se queda abierta de un día para otro, el objetivo se pone al día solo
+alCambiarDeDia(() => { if (datos) pintar(); });
 
-async function cargarComics() {
+// Pulsar «Comics» en el menú de la app vuelve a la portada, con los grupos
+document.addEventListener('vista-general', evento => {
+  if (evento.detail === 'comics' && datos) verGrupos();
+});
+
+export async function cargarComics() {
   try {
-    datos = await peticion('/api/comics');
+    datos = await obtenerComics();
     fichas = new Map(datos.comics.map(c => [c.id, c]));
     conPortada = new Set(datos.portadas);
     pintar();
@@ -531,4 +527,3 @@ async function cargarComics() {
     avisar(`No se pudieron leer los comics: ${error.message}`);
   }
 }
-cargarComics();
