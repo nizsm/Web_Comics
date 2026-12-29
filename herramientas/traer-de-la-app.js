@@ -25,6 +25,9 @@ const nuevos = {
   'comics.js': leer(APP, 'js', 'comics.js'),
   'comics.css': leer(APP, 'css', 'comics.css'),
   'index.html': leer(WEB, 'index.html').replace(SECCION, () => seccionDeLaApp()),
+  // La versión de navegador usa los mismos comics.js y comics.css; solo tiene su propia página, que empieza con la sección oculta
+  '../../navegador/index.html': leer(WEB, '../../navegador/index.html')
+    .replace(SECCION, () => seccionDeLaApp().replace('id="vista-comics"', 'id="vista-comics" hidden')),
 };
 const cambiados = Object.keys(nuevos).filter(nombre => !fs.existsSync(path.join(WEB, nombre)) || leer(WEB, nombre) !== nuevos[nombre]);
 

@@ -33,5 +33,7 @@ export const deshacerComics = (cual, fechas) => cambiar(cual, Object.keys(fechas
 export async function leerComic(id) {
   const { comics } = await leerGuardado('lista');
   await abrirLector(comics.find(c => c.id === id), comics);
+  // comics.js avisa ahora de que se ha abierto en el PC; aquí ya se está viendo, así que sobra
+  setTimeout(() => { document.getElementById('comics-aviso').textContent = ''; });
   return { enSuPagina: true };
 }

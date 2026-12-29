@@ -69,14 +69,28 @@
 </section>
 </main>
 <dialog id="lector" aria-labelledby="lector-titulo">
-  <div id="lector-pagina"><img id="lector-imagen" alt="" draggable="false"></div>
+  <div id="lector-pagina"></div>
   <p id="lector-error" role="alert"></p>
-  <header class="lector-botones"><button type="button" id="lector-cerrar">‹ Volver</button><b id="lector-titulo"></b><span id="lector-numero"></span></header>
-  <footer class="lector-botones"><input type="range" id="lector-barra" min="1" value="1" aria-label="Página"></footer>
+  <button type="button" class="lector-botones" id="lector-cerrar">‹ Volver</button>
+  <div class="lector-botones" id="lector-pie">
+    <b id="lector-titulo"></b>
+    <input type="range" id="lector-barra" min="1" value="1" aria-label="Página">
+    <span id="lector-numero"></span>
+    <button type="button" id="lector-atras" aria-label="Página anterior">‹</button>
+    <button type="button" id="lector-alante" aria-label="Página siguiente">›</button>
+  </div>
   <div id="lector-final" hidden>
-    <h2>Has llegado al final</h2>
-    <button type="button" id="lector-leido">Marcar leído</button>
-    <button type="button" id="lector-volver">Volver a la última página</button>
+    <span id="lector-portada"></span>
+    <div>
+      <p id="lector-terminado"></p>
+      <h2 id="lector-ahora"></h2>
+      <div class="lector-opciones">
+        <button type="button" id="lector-seguir">Marcar leído y seguir</button>
+        <button type="button" id="lector-leido">Solo marcar leído</button>
+        <button type="button" id="lector-repasar">Volver a la última página</button>
+      </div>
+      <p id="lector-fallo" role="alert"></p>
+    </div>
   </div>
 </dialog>
 </body>
