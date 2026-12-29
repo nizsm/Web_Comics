@@ -306,7 +306,7 @@ function pintarLista(comics, toca) {
 }
 
 function botonVolver() {
-  const volver = boton('btn co-marcar', '‹ Grupos', verGrupos);
+  const volver = boton('btn co-marcar', '‹ Volver', verGrupos);
   volver.id = 'comics-volver';
   return volver;
 }
