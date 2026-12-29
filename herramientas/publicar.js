@@ -2,7 +2,7 @@
 //   1. Escribe lo que cambia en NOVEDADES.md, en un apartado «## 1.2».
 //   2. node herramientas/publicar.js 1.2            → la prepara (commit, etiqueta y descargas/), sin publicar nada
 //      node herramientas/publicar.js 1.2 --publicar → y además la sube a GitHub: a tus amigas les saldrá el aviso
-// En descargas/ quedan Web-Comics-1.2.zip (para quien no la tenga) y el .md para pedírsela a Claude.
+// En descargas/ quedan Web_Comics-1.2.zip (para quien no la tenga) y el .md para pedírsela a Claude.
 
 const fs = require('fs');
 const path = require('path');
@@ -41,26 +41,26 @@ function preparar() {
   fs.writeFileSync(path.join(WEB, 'version.json'), JSON.stringify({ version, origen, novedades, archivos }, null, 2) + '\n');
 
   // El .zip para instalarla y el .md que lo lleva dentro como texto
-  const carpeta = path.join(DESCARGAS, 'Web-Comics');
+  const carpeta = path.join(DESCARGAS, 'Web_Comics');
   fs.rmSync(carpeta, { recursive: true, force: true });
   const todos = [...nombres, 'version.json'];
   todos.forEach(n => {
     fs.mkdirSync(path.dirname(path.join(carpeta, n)), { recursive: true });
     fs.copyFileSync(path.join(WEB, n), path.join(carpeta, n));
   });
-  const zip = path.join(DESCARGAS, `Web-Comics-${version}.zip`);
+  const zip = path.join(DESCARGAS, `Web_Comics-${version}.zip`);
   fs.rmSync(zip, { force: true });
-  execFileSync(path.join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-a', '-c', '-f', zip, '-C', DESCARGAS, 'Web-Comics']);
+  execFileSync(path.join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-a', '-c', '-f', zip, '-C', DESCARGAS, 'Web_Comics']);
   fs.rmSync(carpeta, { recursive: true });
   const bloques = todos.map(n => {
     const texto = fs.readFileSync(path.join(WEB, n), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trimEnd();
     return `### Archivo: \`${n}\`\n\n\`\`\`\`\n${texto}\n\`\`\`\`\n`;
   });
   const instrucciones = fs.readFileSync(path.join(__dirname, 'instrucciones-para-claude.md'), 'utf8').replace(/`\d+ archivos`/, `\`${todos.length} archivos\``);
-  fs.writeFileSync(path.join(DESCARGAS, 'Web-Comics_Instrucciones-para-Claude.md'), instrucciones + bloques.join('\n'));
+  fs.writeFileSync(path.join(DESCARGAS, 'Web_Comics_Instrucciones-para-Claude.md'), instrucciones + bloques.join('\n'));
 
   git('add', '-A');
   git('commit', '-q', '-m', `Versión ${version}\n\n${novedades.map(n => `- ${n}`).join('\n')}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`);
   git('tag', etiqueta);
-  console.log(`Preparada la ${version}: descargas/Web-Comics-${version}.zip`);
+  console.log(`Preparada la ${version}: descargas/Web_Comics-${version}.zip`);
 }

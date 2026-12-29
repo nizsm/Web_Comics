@@ -1,6 +1,6 @@
 # Web «Comics»: instrucciones para Claude
 
-Quien te pasa este archivo quiere una web sencilla para su ordenador: seguir el orden de lectura de *Secret Wars*, ver sus comics con portada, abrirlos con «Leer» y marcar lo leído. **El código está terminado y probado, y va completo al final.** No hay que programar nada: tu trabajo es convertir este documento en un archivo `Web-Comics.zip` y dárselo para descargar.
+Quien te pasa este archivo quiere una web sencilla para su ordenador: seguir el orden de lectura de *Secret Wars*, ver sus comics con portada, abrirlos con «Leer» y marcar lo leído. **El código está terminado y probado, y va completo al final.** No hay que programar nada: tu trabajo es convertir este documento en un archivo `Web_Comics.zip` y dárselo para descargar.
 
 ## Qué tienes que hacer
 
@@ -22,8 +22,8 @@ Cambia solo las dos rutas si hace falta: dónde está este documento y dónde de
 
 ```python
 import re, zipfile
-DOCUMENTO = '/mnt/user-data/uploads/Web-Comics_Instrucciones-para-Claude.md'
-SALIDA = '/mnt/user-data/outputs/Web-Comics.zip'
+DOCUMENTO = '/mnt/user-data/uploads/Web_Comics_Instrucciones-para-Claude.md'
+SALIDA = '/mnt/user-data/outputs/Web_Comics.zip'
 
 texto = open(DOCUMENTO, encoding='utf-8-sig').read().replace('\r\n', '\n')
 archivos = re.findall(r'^### Archivo: `(.+?)`\n+````\w*\n(.*?)^````$', texto, re.M | re.S)
@@ -33,14 +33,14 @@ with zipfile.ZipFile(SALIDA, 'w', zipfile.ZIP_DEFLATED) as z:
             datos = contenido.replace('\n', '\r\n').encode('ascii')
         else:  # Windows necesita la marca BOM en los .ps1 para leer bien las tildes
             datos = contenido.encode('utf-8-sig' if nombre.endswith('.ps1') else 'utf-8')
-        z.writestr('Web-Comics/' + nombre, datos)
+        z.writestr('Web_Comics/' + nombre, datos)
 print(len(archivos), 'archivos')
 ```
 
 ## Qué decirle
 
 > 1. Ten descomprimida la carpeta **Marvel** (la que tiene dentro `00_Guia`).
-> 2. Descarga **Web-Comics.zip**, ponlo **dentro de Marvel** y haz clic derecho → «Extraer todo».
+> 2. Descarga **Web_Comics.zip**, ponlo **dentro de Marvel** y haz clic derecho → «Extraer todo».
 > 3. En la carpeta que sale, haz doble clic en **Instalar**. Si Windows avisa de que no lo reconoce, pulsa «Más información» → «Ejecutar de todas formas».
 > 4. Si pide permiso para instalar Node.js, SumatraPDF o 7-Zip, di que sí: son gratuitos. Si te pregunta dónde están los comics, elige la carpeta **Marvel**.
 > 5. Al terminar, la web se abre sola. Para otros días tienes el icono **Comics** en el escritorio.
