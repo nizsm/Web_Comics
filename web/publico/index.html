@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comics</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 36 36' fill='none' stroke='white' stroke-width='2'%3E%3Crect x='-6' y='-6' width='36' height='36' rx='9' fill='%23A21CAF' stroke='none'/%3E%3Crect x='4' y='3' width='16' height='18' rx='1.5'/%3E%3Cpath d='M4 11h16M14 3l-3 8M9.5 11v10'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Sora:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<script src="comics.js" defer></script>
+</head>
+<body>
+<main>
+<section class="vista" id="vista-comics">
+  <div class="head">
+    <span class="sec-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 11h16M14 3l-3 8M9.5 11v10"/></svg></span>
+    <div>
+      <small id="comics-subtitulo">Cargando…</small>
+      <h1>Comics</h1>
+    </div>
+    <div class="co-progreso"><b id="comics-progreso"></b><span id="comics-barra"></span></div>
+    <div class="co-controles">
+      <input type="search" id="comics-buscar" placeholder="Buscar por título…" aria-label="Buscar comic por título" autocomplete="off">
+      <select id="comics-filtro" aria-label="Qué comics ver">
+        <option value="todos">Todos</option>
+        <option value="pendientes">Pendientes</option>
+        <option value="leidos">Leídos</option>
+        <option value="faltan">Me faltan</option>
+      </select>
+      <button type="button" class="co-ruta" data-comics-ruta="completa">Ruta completa</button>
+      <button type="button" class="co-ruta pequena" data-comics-ruta="esencial">Esencial</button>
+    </div>
+  </div>
+  <!-- Lo que toca en grande y los siguientes; con una lista abierta se encoge a una línea -->
+  <div class="co-toca" id="comics-toca"></div>
+  <div class="co-cabecera">
+    <h2 id="comics-titulo">Grupos</h2>
+    <span id="comics-cuantos"></span>
+    <button type="button" class="co-mini" id="comics-abrir"></button>
+  </div>
+  <!-- Una de las dos: las portadas de los grupos o la lista de comics -->
+  <nav class="co-grupos" id="comics-grupos" aria-label="Grupos"></nav>
+  <div class="co-lista" id="comics-lista" hidden></div>
+  <p class="co-aviso" id="comics-aviso" role="status"></p>
+  <div class="co-menu" id="comics-menu" popover>
+    <p id="comics-menu-datos"></p>
+    <button type="button" id="comics-menu-hasta">Marcar como leído hasta aquí</button>
+    <button type="button" id="comics-menu-copiar">Copiar ruta</button>
+    <button type="button" id="comics-menu-no-tengo">Aún no lo tengo</button>
+  </div>
+</section>
+</main>
+</body>
+</html>
