@@ -9,9 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Sora:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 <script src="comics.js" defer></script>
+<script src="actualizar.js" defer></script>
 </head>
 <body>
 <main>
+<!-- Aviso de versión nueva o de novedades; lo rellena actualizar.js -->
+<div class="actualizar" id="actualizar" role="status" hidden></div>
 <section class="vista" id="vista-comics">
   <div class="head">
     <span class="sec-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 11h16M14 3l-3 8M9.5 11v10"/></svg></span>
@@ -50,6 +53,7 @@
     <button type="button" id="comics-menu-no-tengo">Aún no lo tengo</button>
   </div>
 </section>
+<footer id="version"></footer>
 </main>
 </body>
 </html>

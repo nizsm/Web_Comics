@@ -52,6 +52,15 @@ h1 { margin: 0; }
 .co-circulo { position: absolute; top: 7px; right: 7px; width: 30px; height: 30px; padding: 0; border: 2px solid var(--acento); border-radius: 50%; background: rgba(255,255,255,0.94); font: inherit; font-size: 14px; font-weight: 700; color: #C9B8CD; cursor: pointer; }
 .co-circulo:hover, .co-circulo:focus-visible { background: var(--acento); color: #FFFFFF; }
 .co-sin-portada { display: flex; align-items: center; justify-content: center; height: 100%; padding: 10px; font-size: 14px; font-weight: 700; line-height: 1.25; text-align: center; color: #F0ABFC; overflow-wrap: anywhere; }
+/* Versión y actualizaciones */
+footer { height: 18px; margin-top: 10px; font-size: 13px; line-height: 18px; text-align: right; color: var(--muted); }
+.actualizar { display: flex; align-items: center; gap: 14px 24px; flex-wrap: wrap; margin-bottom: 18px; padding: 14px 20px; border-radius: 14px; background: color-mix(in srgb, var(--acento) 8%, #FFFFFF); }
+.actualizar[hidden] { display: none; }
+.actualizar div { flex: 1 1 260px; }
+.actualizar b { font-size: 16px; }
+.actualizar ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
+.actualizar button { min-height: 42px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--acento); font: inherit; font-weight: 700; color: #FFFFFF; cursor: pointer; }
+.actualizar button:disabled { opacity: 0.6; cursor: default; }
 /* Con una lista abierta, el que toca se queda en una línea para dejarle el sitio */
 .co-con-lista .co-toca { gap: 18px; padding: 12px 18px; border-radius: 16px; }
 .co-con-lista .co-toca-portada { width: 62px; border-radius: 6px; }
@@ -113,7 +122,7 @@ h1 { margin: 0; }
 #vista-comics :is(button, input, select):focus-visible { outline: 3px solid color-mix(in srgb, var(--acento) 55%, #FFFFFF); outline-offset: 2px; }
 /* Pantallas anchas: los grupos llenan el ancho y el alto que queda, sin hueco debajo */
 @media (min-width: 1700px) {
-  #vista-comics:not([hidden], .co-con-lista) { min-height: calc(100vh - 50px); } /* 50px: el margen de arriba y abajo de main */
+  #vista-comics:not([hidden], .co-con-lista) { min-height: calc(100vh - 78px); } /* 78px: los márgenes de main y el pie con la versión */
   .co-grupos { flex: 1; grid-template-columns: repeat(var(--columnas, 7), minmax(0, 1fr)); grid-auto-rows: minmax(206px, 1fr); }
   .co-grupo { height: auto; }
   .co-grupo b { font-size: 18px; }

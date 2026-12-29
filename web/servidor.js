@@ -1,12 +1,14 @@
 // Comics: la web para seguir el orden de lectura. Se abre con «Abrir Comics.cmd». No necesita instalar paquetes.
 //   ../00_Guia/00_010_Checklist-comics.json → etapas, rutas y ficha de cada comic (no se modifica nunca)
 //   datos/progreso.json → lo que has leído y los que has conseguido: { leidos: { id: fecha }, tengo: { id: fecha } }
+//   version.json → qué versión es esta y de dónde salen las nuevas (lo escribe herramientas/publicar.js)
 //   datos/portadas/<id>.jpg → las portadas en pequeño (las saca portadas.js de tus propios archivos)
 // Solo responde a este ordenador (127.0.0.1): nadie más de tu red puede entrar.
 
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
+const crypto = require('crypto');
 const { spawn } = require('child_process');
 
 const PUERTO = 3210;
@@ -16,6 +18,9 @@ const LISTA = path.join(MARVEL, '00_Guia', '00_010_Checklist-comics.json');
 const PUBLICO = path.join(__dirname, 'publico');
 const PORTADAS = path.join(__dirname, 'datos', 'portadas');
 const PROGRESO = path.join(__dirname, 'datos', 'progreso.json');
+const VERSION = path.join(__dirname, 'version.json');
+const ANTERIOR = path.join(__dirname, 'datos', 'version-anterior'); // copia de la versión de antes de actualizar
+const REINICIAR = 75; // con este código de salida, el vigilante vuelve a arrancar la web
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg' };
 
 // Un error que se le explica a quien usa la web
@@ -80,6 +85,72 @@ async function abrir(id) {
   return { enSuPagina: Boolean(sumatra && comic.pagina) };
 }
 
+// ---------- Actualizaciones ----------
+// En GitHub, version.json de la rama «main» dice cuál es la última versión y la huella (sha256) de cada archivo.
+// Los archivos se bajan de la etiqueta de esa versión («v1.2»). Solo se cambia algo si han llegado todos y bien.
+
+const leerVersion = () => JSON.parse(fs.readFileSync(VERSION, 'utf8'));
+const huella = contenido => crypto.createHash('sha256').update(contenido).digest('hex');
+
+async function bajar(direccion) {
+  const respuesta = await fetch(direccion, { signal: AbortSignal.timeout(15000), cache: 'no-store' });
+  if (!respuesta.ok) throw new Aviso(`GitHub ha respondido ${respuesta.status}. Prueba dentro de unos minutos`);
+  return Buffer.from(await respuesta.arrayBuffer());
+}
+
+// «1.10» es más nueva que «1.9»
+function esMasNueva(a, b) {
+  const [x, y] = [a, b].map(v => String(v).split('.').map(Number));
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  }
+  return false;
+}
+
+// La versión publicada, si es más nueva que esta; si no, null
+async function buscarNueva() {
+  const actual = leerVersion();
+  const publicada = JSON.parse(await bajar(`${actual.origen}/main/web/version.json`));
+  return esMasNueva(publicada.version, actual.version) ? publicada : null;
+}
+
+async function verVersion() {
+  const { version, novedades } = leerVersion();
+  const nueva = await buscarNueva().catch(() => null); // sin internet no pasa nada: ya se mirará otro día
+  return { version, novedades, nueva: nueva && { version: nueva.version, novedades: nueva.novedades } };
+}
+
+async function actualizar() {
+  const actual = leerVersion();
+  const nueva = await buscarNueva();
+  if (!nueva) throw new Aviso('Ya tienes la última versión');
+  const archivos = Object.entries(nueva.archivos);
+  // Solo archivos de la web: nunca los datos ni nada de fuera de esta carpeta
+  if (!archivos.every(([nombre]) => /^(publico\/)?\w[\w .-]*$/.test(nombre))) throw new Aviso('La versión nueva no es válida');
+  const bajados = await Promise.all(archivos.map(async ([nombre, suHuella]) => {
+    const contenido = await bajar(`${actual.origen}/v${nueva.version}/web/${encodeURI(nombre)}`);
+    if (huella(contenido) !== suHuella) throw new Aviso(`«${nombre}» no ha llegado bien. No se ha cambiado nada: prueba otra vez`);
+    return [nombre, contenido];
+  }));
+  bajados.push(['version.json', Buffer.from(JSON.stringify({ ...nueva, origen: actual.origen }, null, 2) + '\n')]);
+
+  fs.rmSync(ANTERIOR, { recursive: true, force: true });
+  for (const nombre of [...Object.keys(actual.archivos), 'version.json']) {
+    fs.mkdirSync(path.dirname(path.join(ANTERIOR, nombre)), { recursive: true });
+    if (fs.existsSync(path.join(__dirname, nombre))) fs.copyFileSync(path.join(__dirname, nombre), path.join(ANTERIOR, nombre));
+  }
+  try {
+    bajados.forEach(([nombre, contenido]) => fs.writeFileSync(path.join(__dirname, nombre), contenido));
+  } catch (error) {
+    volverALaAnterior();
+    throw error;
+  }
+  setTimeout(() => process.exit(REINICIAR), 500); // da tiempo a responder al navegador
+  return { version: nueva.version };
+}
+
+const volverALaAnterior = () => fs.cpSync(ANTERIOR, __dirname, { recursive: true });
+
 // ---------- Servidor ----------
 
 async function leerCuerpo(req) {
@@ -90,12 +161,14 @@ async function leerCuerpo(req) {
 
 async function api(req, ruta) {
   if (req.method === 'GET' && ruta === '/api/comics') return leerTodo();
+  if (req.method === 'GET' && ruta === '/api/version') return verVersion();
   // Los cambios solo se aceptan en JSON: así otra página web no puede mandarlos a escondidas
   if (req.method !== 'PUT' || !String(req.headers['content-type']).startsWith('application/json')) throw new Aviso('Petición no válida');
   const { ids, valor, id } = await leerCuerpo(req);
   if (ruta === '/api/leidos') return marcar('leidos', ids, Boolean(valor));
   if (ruta === '/api/tengo') return marcar('tengo', ids, Boolean(valor));
   if (ruta === '/api/abrir') return abrir(id);
+  if (ruta === '/api/actualizar') return actualizar();
   throw new Aviso('Petición no válida');
 }
 
@@ -137,7 +210,30 @@ servidor.on('error', async error => {
   await abrirNavegador();
   process.exit(0);
 });
-servidor.listen(PUERTO, '127.0.0.1', () => {
-  console.log(`Comics en marcha: ${DIRECCION}\nDeja esta ventana abierta mientras uses la web.`);
-  abrirNavegador();
-});
+
+// El programa que se abre es un vigilante: arranca la web (este mismo archivo, con --web) y la vuelve a arrancar tras
+// actualizarse. Si la versión nueva no consigue arrancar, recupera la anterior.
+function vigilar(argumentos, recienActualizada = false) {
+  const inicio = Date.now();
+  const web = spawn(process.execPath, [__filename, '--web', ...argumentos], { stdio: 'inherit' });
+  web.on('exit', codigo => {
+    if (codigo === REINICIAR) {
+      console.log('Actualizada. Volviendo a abrir...');
+      return vigilar(['--sin-navegador'], true);
+    }
+    if (codigo && recienActualizada && Date.now() - inicio < 15000) {
+      console.log('La versión nueva no arranca: se vuelve a la anterior.');
+      volverALaAnterior();
+      return vigilar(['--sin-navegador']);
+    }
+    process.exit(codigo ?? 1);
+  });
+}
+
+if (!process.argv.includes('--web')) vigilar(process.argv.slice(2));
+else {
+  servidor.listen(PUERTO, '127.0.0.1', () => {
+    console.log(`Comics en marcha: ${DIRECCION}\nDeja esta ventana abierta mientras uses la web.`);
+    abrirNavegador();
+  });
+}

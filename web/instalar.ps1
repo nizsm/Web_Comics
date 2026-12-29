@@ -52,9 +52,18 @@ try {
 
   Write-Paso '3 de 5. Copiando la web'
   $web = Join-Path $Marvel '00_Web'
+  # Si la web está abierta, se cierra para poder cambiarla (solo la nuestra: node con servidor.js)
+  $abierta = Get-NetTCPConnection -LocalPort 3210 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($abierta) {
+    $proceso = Get-CimInstance Win32_Process -Filter "ProcessId=$($abierta.OwningProcess)"
+    foreach ($p in $proceso, (Get-CimInstance Win32_Process -Filter "ProcessId=$($proceso.ParentProcessId)")) {
+      if ($p -and $p.Name -eq 'node.exe' -and $p.CommandLine -match 'servidor\.js') { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
+    }
+    Start-Sleep 1
+  }
   if ($PSScriptRoot.TrimEnd('\') -ne $web) {
     New-Item -ItemType Directory -Force $web | Out-Null
-    foreach ($nombre in 'servidor.js', 'portadas.js', 'reducir.ps1', 'instalar.ps1', 'Instalar.cmd', 'Abrir Comics.cmd', 'publico') {
+    foreach ($nombre in 'version.json', 'servidor.js', 'portadas.js', 'reducir.ps1', 'instalar.ps1', 'Instalar.cmd', 'Abrir Comics.cmd', 'publico') {
       Copy-Item -LiteralPath (Join-Path $PSScriptRoot $nombre) -Destination $web -Recurse -Force
     }
   }
