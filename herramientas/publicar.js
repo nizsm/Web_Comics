@@ -16,7 +16,8 @@ const [version, opcion] = process.argv.slice(2);
 const git = (...argumentos) => execFileSync('git', ['-C', RAIZ, ...argumentos], { encoding: 'utf8' }).trim();
 const parar = motivo => { console.error(motivo); process.exit(1); };
 
-if (!/^\d+\.\d+$/.test(version || '')) parar('Falta el número de versión. Ejemplo: node herramientas/publicar.js 1.2');
+// 1.5 para lo que se nota al usarla; 1.5.1 para un retoque pequeño
+if (!/^\d+\.\d+(\.\d+)?$/.test(version || '')) parar('Falta el número de versión. Ejemplo: node herramientas/publicar.js 1.2');
 const etiqueta = `v${version}`;
 if (!git('tag', '-l', etiqueta)) preparar();
 else console.log(`La ${version} ya estaba preparada.`);
