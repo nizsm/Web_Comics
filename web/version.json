@@ -1,8 +1,11 @@
 {
-  "version": "1.4.1",
+  "version": "1.5",
   "origen": "https://raw.githubusercontent.com/nizsm/Web_Comics",
   "novedades": [
-    "La carpeta para instalar la web se llama ahora «Web_Comics». Lo demás sigue igual."
+    "Diseño nuevo, con más color y las portadas mucho más grandes.",
+    "Cada grupo enseña tres portadas y, al abrirlo, los comics salen por portadas, en cajas de 15.",
+    "Pulsa una portada para leer el comic. Al pasar el ratón por encima salen «✓», para marcarlo como leído, y «⋯», con el resto de opciones.",
+    "Lo que tenías marcado sigue igual."
   ],
   "archivos": {
     "Abrir Comics.cmd": "1d555472fb6fa9395388e0fb7e8ba0c8da68ce0e395c2d83d7e6819c8815af58",
@@ -12,8 +15,8 @@
     "reducir.ps1": "8a37f1965b4f8f2654cc46881794b801db02c9f921034b54c1aa69c43b2b0cfe",
     "servidor.js": "dd60ae91b13e87eb65f7d76fe0979a0174ddb204e65388c68f913dbd36ee2f4c",
     "publico/actualizar.js": "db0d6f7a2cf678b650998d92ff35fe80b2c5562b109f9f5df8ba5b5cf3351be3",
-    "publico/comics.js": "116cadaec62aa884644dfad006a38e084a0e26268496f846b91008422871cea5",
-    "publico/estilos.css": "e36e7dc41bb439948c870a508b7fc20cec84c24e2f897916896c82d06dd4ac83",
-    "publico/index.html": "37f69fc2c5d1c905a915f623038d49f811bd29bb61c51abd722ad846009788b4"
+    "publico/comics.js": "2cfbce8335ad90f4ae847dd993618f705a3b73589ffe66c19284287b6eaa98bf",
+    "publico/estilos.css": "0caaf1e6ad35d624ff82cd83162068fcb0517986e0e76ee2fad006f1281ef425",
+    "publico/index.html": "4d0a30e98e1b66db97a84daff6ef77dfe8099850e1661b57eb7dafeb3893d444"
   }
 }
