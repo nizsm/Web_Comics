@@ -2,6 +2,13 @@
 
 Cada versión lleva su apartado, con la más nueva arriba. Las líneas con «-» son las que se enseñan en la web al actualizar.
 
+## 1.5
+
+- Diseño nuevo, con más color y las portadas mucho más grandes.
+- Cada grupo enseña tres portadas y, al abrirlo, los comics salen por portadas, en cajas de 15.
+- Pulsa una portada para leer el comic. Al pasar el ratón por encima salen «✓», para marcarlo como leído, y «⋯», con el resto de opciones.
+- Lo que tenías marcado sigue igual.
+
 ## 1.4.1
 
 - La carpeta para instalar la web se llama ahora «Web_Comics». Lo demás sigue igual.
