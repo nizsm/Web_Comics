@@ -32,19 +32,18 @@ code { font-family: Outfit; font-weight: 700; }
 <h2>Qué necesitas</h2>
 <ul class="pies">
 <li><b>Windows 10 u 11</b> (en Mac no funciona)</li><li><b>Unos 30 GB libres</b> para descomprimir los comics</li>
-<li>El archivo <b>Marvel.rar</b></li><li>El archivo <b>Web_Comics_Instrucciones-para-Claude.md</b></li>
-<li>Una cuenta de Claude: <b>vale la gratuita</b></li><li>Un rato con calma; casi todo es esperar</li>
+<li>El archivo <b>Marvel.rar</b></li><li>El archivo <b>Instalar_Comics.cmd</b></li>
+<li>Conexión a internet para instalarla</li><li>Un rato con calma; casi todo es esperar</li>
 </ul>
 <h2>Primero, los comics</h2>
 <div class="paso"><b>1</b><div><strong>Descomprime Marvel.rar</strong><p>Clic derecho → «Extraer todo». Si no te sale, instala 7-Zip desde 7-zip.org. Ponla donde se vaya a quedar, por ejemplo en el disco C:. Evita Documentos y Escritorio si usas OneDrive, porque intentaría subirla entera.</p></div></div>
 <h2>Después, la web</h2>
-<div class="paso"><b>2</b><div><strong>Pídesela a Claude</strong><p>Entra en <code>claude.ai</code> desde el ordenador, abre un chat nuevo, adjunta el archivo <b>.md</b> y envía este mensaje:</p><p class="copia">Sigue las instrucciones de este archivo y dame el Web_Comics.zip para descargar.</p></div></div>
+<div class="paso"><b>2</b><div><strong>Descarga el instalador</strong><p>Abre <code>github.com/nizsm/Web_Comics</code>, entra en la carpeta <b>instalador</b>, abre <b>Instalar_Comics.cmd</b> y pulsa el botón de descargar, arriba a la derecha del código. Si el navegador avisa, elige conservar el archivo.</p></div></div>
 </section>
 <section class="hoja">
 <h2 style="margin-top:0">Instalarla</h2>
-<div class="paso"><b>3</b><div><strong>Guarda el .zip dentro de la carpeta Marvel</strong><p>Tiene que quedar al lado de <code>00_Guia</code>. Clic derecho → «Extraer todo» → «Extraer».</p></div></div>
-<div class="paso"><b>4</b><div><strong>Doble clic en «Instalar»</strong><p>Está en la carpeta que acaba de salir. Si Windows dice que no lo reconoce, pulsa <b>Más información → Ejecutar de todas formas</b>.</p><p>Instala tres programas gratuitos si no los tienes (Node.js, SumatraPDF y 7-Zip): si Windows pide permiso, di que sí. Después saca las portadas, que tarda unos minutos.</p></div></div>
-<div class="paso"><b>5</b><div><strong>¡Lista!</strong><p>Se abre sola en tu navegador. Para otros días, usa el icono <b>Comics</b> del escritorio. Ya no necesitas Claude.</p></div></div>
+<div class="paso"><b>3</b><div><strong>Doble clic en «Instalar_Comics»</strong><p>No hay que descomprimir nada. Si Windows dice que no lo reconoce, pulsa <b>Más información → Ejecutar de todas formas</b>. Si te pregunta dónde están los comics, elige la carpeta <b>Marvel</b>.</p><p>Añade tres programas gratuitos si no los tienes (Node.js, SumatraPDF y 7-Zip): si Windows pide permiso, di que sí. Después saca las portadas, que tarda unos minutos.</p></div></div>
+<div class="paso"><b>4</b><div><strong>¡Lista!</strong><p>Se abre sola en tu navegador. Para otros días, usa el icono <b>Comics</b> del escritorio.</p></div></div>
 <h2>Cómo se usa</h2>
 <ul class="uso">
 <li><b>Leer</b> abre el comic que te toca. <b>Marcar leído</b> pasa al siguiente. Si te equivocas, pulsa <b>Deshacer</b>.</li>
@@ -57,11 +56,10 @@ code { font-family: Outfit; font-weight: 700; }
 </ul>
 <h2>Si algo falla</h2>
 <table>
-<tr><td>Claude no te da el .zip</td><td>En Claude, activa Configuración → Capacidades → «Ejecución de código y creación de archivos» y pídeselo otra vez.</td></tr>
 <tr><td>La web no carga</td><td>Abre otra vez «Comics» en el escritorio.</td></tr>
 <tr><td>«No encuentro el archivo»</td><td>Ese comic no se descomprimió: extráelo otra vez del .rar.</td></tr>
-<tr><td>Faltan portadas o has movido la carpeta</td><td>Abre «Instalar» otra vez. No borra lo que llevas leído.</td></tr>
-<tr><td>Cualquier otra cosa</td><td>Cuéntaselo a Claude en el mismo chat, con una captura.</td></tr>
+<tr><td>Faltan portadas o has movido la carpeta</td><td>Abre «Instalar_Comics» otra vez. No borra lo que llevas leído.</td></tr>
+<tr><td>Cualquier otra cosa</td><td>Mándame una captura de lo que te sale.</td></tr>
 </table>
 <p class="nota">Hay 5 comics que faltan y salen marcados como «Falta»; la web se los salta. No borres la carpeta <code>00_Web</code>: ahí está la web y lo que llevas leído.</p>
 </section></body></html>
