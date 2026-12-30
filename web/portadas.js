@@ -11,7 +11,7 @@ const MARVEL = path.join(__dirname, '..');
 const SALIDA = path.join(__dirname, 'datos', 'portadas');
 const SIETE_ZIP = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs')]
   .filter(Boolean).map(base => path.join(base, '7-Zip', '7z.exe')).find(sitio => fs.existsSync(sitio));
-if (!SIETE_ZIP) { console.error('Falta 7-Zip: abre «Instalar» otra vez'); process.exit(1); }
+if (!SIETE_ZIP) { console.error('Falta 7-Zip: abre otra vez el instalador, «Instalar_Comics»'); process.exit(1); }
 
 // Donde la portada no está en la página esperada: id → página buena (null: su archivo no trae portada)
 const CORREGIDAS = {

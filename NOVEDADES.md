@@ -2,6 +2,11 @@
 
 Cada versión lleva su apartado, con la más nueva arriba. Las líneas con «-» son las que se enseñan en la web al actualizar.
 
+## 1.5.2
+
+- La web se instala ahora con un solo archivo. Si ya la tienes, no hay que hacer nada más que actualizar.
+- Lo que tenías marcado sigue igual.
+
 ## 1.5.1
 
 - La web se ajusta al tamaño de tu pantalla: en un portátil se ven más comics sin tener que bajar.
