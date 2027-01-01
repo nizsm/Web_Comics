@@ -29,32 +29,47 @@ export async function idsConPortada() {
   return guardadas.map(({ url }) => decodeURIComponent(url.split('/').pop()).replace(/\.jpg$/, ''));
 }
 
-// Saca las que falten. avisar(hechas, total) se llama con cada una. Si se corta, otro día sigue por donde iba.
-export async function sacarPortadas(avisar) {
+const conImagen = async () => (await leerGuardado('lista')).comics.filter(c => c.archivo && CORREGIDAS[c.id] !== null);
+
+export async function cualesFaltan() {
   const tienen = new Set(await idsConPortada());
-  const { comics } = await leerGuardado('lista');
-  const todas = comics.filter(c => c.archivo && CORREGIDAS[c.id] !== null);
-  const porArchivo = Map.groupBy(todas.filter(c => !tienen.has(c.id)), c => c.archivo);
-  const cola = [...porArchivo.values()];
+  return (await conImagen()).filter(c => !tienen.has(c.id));
+}
+
+// Saca las que falten. avisar(hechas, total) se llama con cada una. Si se corta, otro día sigue por donde iba.
+// Devuelve las que no ha podido sacar, [{ id, motivo }]. Si se queda sin permiso para leer la carpeta, lanza el error.
+export async function sacarPortadas(avisar) {
+  const faltan = await cualesFaltan();
+  const total = (await conImagen()).length;
+  const cola = [...Map.groupBy(faltan, c => c.archivo).values()];
   const guardadas = await caja();
-  let hechas = todas.length - cola.flat().length;
-  avisar(hechas, todas.length);
+  const fallos = [];
+  let hechas = total - faltan.length;
+  avisar(hechas, total);
 
   async function turno() {
     const pedir = crearTrabajador();
     for (let grupo = cola.shift(); grupo; grupo = cola.shift()) {
+      const quedan = [...grupo]; // en un tomo hay varios comics
       try {
         const archivo = await abrirArchivo(grupo[0], false);
         for (const comic of grupo) {
           const imagen = await pedir('portada', { archivo, pagina: (CORREGIDAS[comic.id] || comic.pagina || 1) - 1 });
           await guardadas.put(direccion(comic.id), new Response(imagen));
+          quedan.shift();
+          avisar(++hechas, total);
         }
       } catch (error) {
-        console.warn(`Sin portada: ${grupo[0].archivo} (${error.message})`); // la web enseña el título
+        if (error.name === 'SinPermiso') { cola.length = 0; pedir.terminar(); throw error; } // fallarían todas
+        const motivo = error.name === 'QuotaExceededError' ? 'no queda sitio en el dispositivo' : error.message;
+        console.warn(`Sin portada: ${grupo[0].archivo} (${motivo})`); // la web enseña el título
+        fallos.push(...quedan.map(({ id }) => ({ id, motivo })));
       }
-      hechas += grupo.length;
-      avisar(hechas, todas.length);
     }
+    pedir.terminar();
   }
-  await Promise.all([turno(), turno()]); // de dos en dos: más ahogaría una tablet
+  const turnos = await Promise.allSettled([turno(), turno()]); // de dos en dos: más ahogaría una tablet. Se espera a los dos
+  const cortado = turnos.find(t => t.status === 'rejected');
+  if (cortado) throw cortado.reason;
+  return fallos;
 }

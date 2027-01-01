@@ -1,8 +1,8 @@
 // La web: la primera vez pide la carpeta y saca las portadas; las demás, abre la pantalla directamente. La carga inicio.js.
 import { cargarComics } from '../web/publico/comics.js';
-import { elegirCarpeta, refrescarLista, sePuede } from './carpeta.js';
+import { elegirCarpeta, sePuede } from './carpeta.js';
 import { leerGuardado } from './guardado.js';
-import { sacarPortadas } from './portadas.js';
+import { sacar, seguir } from './faltan.js';
 import './copias.js';
 
 const $ = id => document.getElementById(id);
@@ -23,7 +23,7 @@ $('elegir').addEventListener('click', async () => {
   }
   navigator.storage.persist(); // que el navegador no borre lo leído si falta sitio
   verParte('preparar');
-  await sacarPortadas((hechas, total) => {
+  await sacar((hechas, total) => {
     $('preparar-barra').max = total;
     $('preparar-barra').value = hechas;
     $('preparar-numero').textContent = `${hechas} de ${total}`;
@@ -42,6 +42,5 @@ document.addEventListener('progreso-cambiado', cargarComics);
   }
   if (!await leerGuardado('lista')) return verParte('empezar');
   await entrar();
-  // Si hay permiso, se ponen al día la lista y las portadas que falten
-  await refrescarLista().then(() => sacarPortadas(() => {})).catch(() => {});
+  await seguir().catch(() => {}); // pone al día la lista y las portadas que falten
 })();

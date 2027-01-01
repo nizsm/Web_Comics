@@ -27,12 +27,19 @@ export async function elegirCarpeta() {
 }
 
 // Chrome puede volver a pedir permiso al abrirla otro día. Solo deja preguntar justo después de una pulsación
+async function permisoDe(carpeta, preguntar) {
+  let permiso = await carpeta.queryPermission({ mode: 'read' });
+  if (permiso === 'prompt' && preguntar) permiso = await carpeta.requestPermission({ mode: 'read' });
+  return permiso === 'granted';
+}
+export const hayPermiso = async preguntar => permisoDe(await leerGuardado('carpeta'), preguntar);
+
 async function carpetaConPermiso(preguntar) {
   const carpeta = await leerGuardado('carpeta');
   if (!carpeta) throw new Error('elige antes la carpeta Marvel');
-  let permiso = await carpeta.queryPermission({ mode: 'read' });
-  if (permiso === 'prompt' && preguntar) permiso = await carpeta.requestPermission({ mode: 'read' });
-  if (permiso !== 'granted') throw new Error('Chrome necesita tu permiso para leer la carpeta');
+  if (!await permisoDe(carpeta, preguntar)) {
+    throw Object.assign(new Error('Chrome necesita tu permiso para leer la carpeta'), { name: 'SinPermiso' });
+  }
   return carpeta;
 }
 

@@ -24,6 +24,12 @@
 @media (min-width: 901px) and (max-width: 1100px) { #vista-comics .co-controles input { width: 200px; } }
 @media (min-height: 1500px) { #opciones { min-height: 56px; font-size: 19px; } #opciones-menu :is(p, button) { font-size: 18px; } }
 
+/* El aviso de las portadas que faltan. Lo demás es del aviso de versión nueva (.actualizar, en estilos.css) */
+#faltan { margin: 0; }
+#faltan p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+#faltan button { min-height: 46px; }
+#faltan #faltan-cerrar { background: none; color: var(--acento); }
+
 /* El lector: «Cine» */
 html:has(#lector[open]) { overflow: hidden; }
 #comics-menu-copiar { display: none; } /* la ruta del archivo aquí no sirve de nada */
